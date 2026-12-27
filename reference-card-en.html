@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Line Tension — Angler Reference Card (A4)</title>
+  <style>
+    :root {
+      --ink: #1a2428;
+      --muted: #4b5d63;
+      --line: #b8c8cd;
+      --line-strong: #54727d;
+      --accent: #145369;
+      --accent-soft: #e9f3f6;
+      --warm: #9a5b13;
+      --warm-soft: #fdf4e7;
+      --danger: #a62632;
+      --danger-soft: #fdecef;
+      --good: #1f6b47;
+      --good-soft: #eaf6ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 12px 32px;
+      background: #dce5e8;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      font-size: 9pt;
+      line-height: 1.24;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #122933;
+      color: #edf6f9;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    .toolbar-info { font-size: 0.92rem; }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 7px 13px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-print { background: #2ec4b6; color: #062126; border-color: transparent; }
+    .btn-back { background: rgba(255, 255, 255, 0.1); color: #edf6f9; }
+    .sheet {
+      width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 5.5mm 7mm;
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(15, 30, 38, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .sheet-title-wrap h1 { margin: 0; font-size: 14.5pt; letter-spacing: 0.03em; color: var(--accent); text-transform: uppercase; }
+    .sheet-title-wrap p { margin: 1px 0 0; font-size: 8.6pt; color: var(--muted); }
+    .setup-badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .pill {
+      padding: 2px 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      font-size: 8.2pt;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .two-col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 7px; align-items: stretch; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4.5px 7px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 9.8pt;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+    th, td { border: 1px solid var(--line); padding: 2px 5px; text-align: left; vertical-align: top; }
+    th { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 8.2pt; }
+    .tc { text-align: center; white-space: nowrap; }
+    .note-box { margin-top: 4px; padding: 3.5px 6px; border-radius: 4px; background: var(--warm-soft); border-left: 3px solid var(--warm); font-size: 8.3pt; }
+    .bite-list { margin: 0; padding-left: 15px; font-size: 8.5pt; }
+    .bite-list li { margin-bottom: 3px; }
+    .bite-list li:last-child { margin-bottom: 0; }
+    .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .action-item { border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; background: #fafcfd; font-size: 8.3pt; }
+    .action-item strong { color: var(--accent); display: block; margin-bottom: 1px; font-size: 8.6pt; }
+    .end-round-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 5px; }
+    .outcome-pill { padding: 3.5px 6px; border-radius: 4px; font-size: 8.2pt; border: 1px solid var(--line); }
+    .outcome-danger { background: var(--danger-soft); border-color: #e4a3aa; color: var(--danger); }
+    .outcome-warn { background: var(--warm-soft); border-color: #e3c095; color: #7b460a; }
+    .outcome-good { background: var(--good-soft); border-color: #9dd0b4; color: var(--good); }
+    .tracker-card { border: 1.5px dashed var(--line-strong); border-radius: 6px; padding: 4.5px 7px; background: #fbfdfe; page-break-inside: avoid; break-inside: avoid; }
+    .tracker-card h2 { margin: 0 0 5px; font-size: 9.8pt; color: var(--accent); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+    .tracker-card h2 span { font-size: 8pt; font-weight: 500; color: var(--muted); text-transform: none; }
+    .tracker-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 8.5pt; }
+    .track-group { display: flex; align-items: center; gap: 4px; }
+    .box-cell { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 4px; border: 1.2px solid var(--line-strong); border-radius: 3px; background: #ffffff; font-weight: 700; font-size: 8.2pt; }
+    .box-cell.evening { background: #eef4f8; }
+    .scale-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4.5px; font-size: 8.4pt; }
+    .scale-label { width: 82px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .scale-cells { display: grid; flex: 1; gap: 3px; }
+    .scale-cells.dist { grid-template-columns: repeat(7, 1fr); }
+    .scale-cells.tens { grid-template-columns: repeat(11, 1fr); }
+    .scale-step { border: 1px solid var(--line-strong); border-radius: 4px; padding: 2.5px 2px; text-align: center; background: #ffffff; font-size: 7.8pt; line-height: 1.15; }
+    .scale-step strong { display: block; font-size: 8.8pt; }
+    .scale-step.step-good { background: var(--good-soft); border-color: #6ab58d; }
+    .scale-step.step-warn { background: var(--warm-soft); border-color: #d89b52; }
+    .scale-step.step-danger { background: var(--danger-soft); border-color: #d16872; color: var(--danger); }
+    .tracker-bottom { display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px; margin-top: 4px; }
+    .catch-notes { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; background: #ffffff; font-size: 8.2pt; }
+    .catch-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 3px; }
+    .catch-line { border-bottom: 1px dotted var(--line-strong); height: 12px; font-size: 7.8pt; color: var(--muted); }
+    .ranks-box { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; background: var(--accent-soft); font-size: 8pt; }
+    .ranks-box strong { color: var(--accent); }
+    .ranks-list { margin: 2px 0 0; padding-left: 14px; }
+    .page-break { margin-top: 16px; }
+    @page { size: A4 portrait; margin: 6mm 7mm; }
+    @media print {
+      body { margin: 0; padding: 0; background: #ffffff; font-size: 8.2pt; line-height: 1.18; }
+      .no-print { display: none !important; }
+      .sheet { width: 100%; margin: 0; padding: 0; border-radius: 0; box-shadow: none; gap: 3.5px; }
+      .card, .tracker-card { padding: 3.5px 6px; }
+      .card h2, .tracker-card h2 { margin-bottom: 3px; font-size: 9pt; }
+      table { font-size: 8pt; }
+      th, td { padding: 1.5px 4px; }
+      .bite-list, .action-item, .outcome-pill, .note-box { font-size: 7.8pt; }
+      .page-break { page-break-before: always; break-before: page; margin-top: 0 !important; }
+      .species-table { font-size: 7.2pt; }
+      .species-table th, .species-table td { padding: 1.2px 3px; line-height: 1.12; }
+      #pnp-sheet-3, #pnp-sheet-4 { gap: 3px; }
+      #pnp-sheet-3 .card, #pnp-sheet-4 .card, #pnp-sheet-4 .tracker-card { padding: 3px 5.5px; }
+      #pnp-sheet-3 .card h2, #pnp-sheet-4 .card h2, #pnp-sheet-4 .tracker-card h2 { margin-bottom: 2px; font-size: 8.6pt; }
+    }
+    .sheet-compact { gap: 3.5px; }
+    .atlas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .species-table { font-size: 7.7pt; }
+    .species-table th, .species-table td { padding: 1.5px 3.5px; line-height: 1.15; }
+    .dice-gen-panel { margin-bottom: 4px; padding: 6px 9px; border-radius: 6px; background: #eef6f9; border: 1.5px solid var(--accent); font-size: 8.3pt; }
+    .dice-gen-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .gen-select { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 4px; font: inherit; background: #fff; }
+    .gen-btn { padding: 4px 10px; border: none; border-radius: 5px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .gen-btn.alt { background: var(--warm); }
+    .gen-btn.ghost { background: #dce5e8; color: var(--ink); }
+    .gen-out { padding: 4px 7px; border-radius: 4px; background: #fff; border: 1px dashed var(--line-strong); font-size: 8.1pt; }
+    .gen-val { font-weight: 700; color: var(--accent); }
+    @media screen and (max-width: 820px) {
+      .sheet { width: 100%; padding: 12px; }
+      .two-col, .atlas-grid, .actions-grid, .end-round-strip, .tracker-bottom { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-info"><strong>🖨️ Printable Reference Card (PnP)</strong> — formatted for 4 A4 pages (Core + Campaign + Atlas + Warden/Patrol)</div>
+    <div class="toolbar-actions">
+      <a class="btn btn-back" href="reference-card.html">RU</a>
+      <a class="btn btn-print" href="reference-card-en.html">EN</a>
+      <a class="btn btn-back" href="reference-card-lt.html">LT</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨️ Print Card (A4)</button>
+      <a class="btn btn-back" href="index.html?lang=en">🎣 Open Game</a>
+    </div>
+  </div>
+
+  <main class="sheet" id="pnp-sheet">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🎣 Line Tension — Angler Card (v6.2)</h1>
+        <p>Dice Fishing (1–4 players • 2h/8h • Easy/Med/Hard/Extreme: Night 🌕/🌑 + 🔦 + 🚨 Warden)</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🎲 6×d6 (3 Light + 3 Dark)</span>
+        <span class="pill">⏱️ 8 Hours</span>
+        <span class="pill">🪝 3 Rigs</span>
+        <span class="pill">🌾 3 Groundbait</span>
+        <span class="pill">🧵 Line Limit: 10</span>
+      </div>
+    </header>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>1. Pick a Spot & Cast</h2>
+        <table>
+          <thead><tr><th>Water Zone</th><th class="tc">Dist.</th><th class="tc">Water</th><th>Special</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reeds</strong> (Shallows)</td><td class="tc"><strong>2</strong></td><td class="tc"><strong>1d6</strong></td><td>Safe cove, no trophy predators</td></tr>
+            <tr><td><strong>Drop-off</strong> (Midwater)</td><td class="tc"><strong>3</strong></td><td class="tc"><strong>2d6</strong></td><td>Balanced size and risk</td></tr>
+            <tr><td><strong>Deep Hole</strong> (Snags)</td><td class="tc"><strong>4</strong></td><td class="tc"><strong>3d6</strong></td><td>Big predators; <strong>1-1-1</strong> snags (−1 rig)</td></tr>
+          </tbody>
+        </table>
+        <div class="note-box"><strong>Groundbait (1 use):</strong> +1 Water die, drop 1. &nbsp;|&nbsp; <strong>🏞️ Lake:</strong> Reeds · Drop-off · Deep Hole &nbsp;|&nbsp; <strong>🌊 River:</strong> Backwater · Riffle · Main Channel <em>(Dist.3+ w/o Reel: +1 Tens.)</em><br><strong>❄️ Ice:</strong> Under-Ice Reeds · Zander Ridge · Wintering Hole <em>(no boat, −1 Line, rim ≥5: +1 Tens.)</em> &nbsp;|&nbsp; <strong>⚓ Sea:</strong> Surf (Pier) · Rocky Reef · Sea Drop-off <em>(tides, Reef 6: line wear)</em></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Bite & Hookset</h2>
+        <ul class="bite-list">
+          <li><strong>All Water dice = 1:</strong> empty retrieve, turn ends. <em>(In Deep Hole on <strong>1-1-1</strong> — dead snag, −1 rig!)</em></li>
+          <li><strong>No 1s rolled:</strong> solid strike! Fish is hooked immediately — sum the Water dice.</li>
+          <li><strong>Mixed 1s &amp; 2–6:</strong> bobber twitches, choose one:
+            <br>• <strong>Strike Now:</strong> roll <code>1d6</code>. On <strong>4–6</strong> hooked with current sum; on <strong>1–3</strong> missed.
+            <br>• <strong>Let It Swallow:</strong> reroll all <code>1</code>s. If <strong>every</strong> rerolled die is <strong>3–6</strong> — hooked! Any <code>1–2</code> — fish escaped.
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>3. Who Is on the Hook? <span>2 species per bracket! Species stays hidden until its trait triggers, it is netted, or Camera spots it</span></h2>
+      <table>
+        <thead><tr><th class="tc">Sum</th><th class="tc">Str.</th><th>🏞️ Lake (pair, pts &amp; trait)</th><th>🌊 River (pair, pts &amp; trait)</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>2–5</strong></td><td class="tc">1d6</td><td><strong>Roach</strong> (1, none) / <strong>Rudd</strong> (2, +1 next shallow)</td><td><strong>Gudgeon</strong> (1, +2 next Channel) / <strong>Dace</strong> (2, none)</td></tr>
+          <tr><td class="tc"><strong>6–8</strong></td><td class="tc">2d6</td><td><strong>Perch</strong> (3, none) / <strong>Crucian</strong> (4, on 6: Reel +1 Tens.)</td><td><strong>Chub</strong> (5, 1d6 from Rd 3) / <strong>Nase</strong> (4, on 6: Reel +1 Tens.)</td></tr>
+          <tr><td class="tc"><strong>9–11</strong></td><td class="tc">2d6</td><td><strong>Bream</strong> (6, Dist. 1 → 1d6) / <strong>Tench</strong> (7, open 5–6: +1 Tens.)</td><td><strong>Grayling</strong> (8, Tens. ≥ 8 → escape!) / <strong>Burbot</strong> (7, Reel 4+)</td></tr>
+          <tr><td class="tc"><strong>12–15</strong></td><td class="tc">3d6</td><td><strong>Pike</strong> (11, doubles: no Drag) / <strong>Grass Carp</strong> (13, Dist. 1 → 3d6)</td><td><strong>Zander</strong> (10, start Tens. 2) / <strong>Asp</strong> (12, Tens. 2; doubles: Dist. +1)</td></tr>
+          <tr><td class="tc"><strong>16–18</strong></td><td class="tc">3d6</td><td><strong>Wild Carp</strong> (15, 6 hits for 7) / <strong>Catfish</strong> (20, Reel 4+)</td><td><strong>Barbel</strong> (16, Dist. 3+ min 2d6) / <strong>Taimen</strong> (22, open 6: Dist. +1)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Reeling In <span>Each round: Fish rolls Strength, you roll 3d6 &amp; assign all 3 dice</span></h2>
+      <div class="actions-grid">
+        <div class="action-item"><strong>🎣 Rod (against a Fish die)</strong>Yours ≥ Fish → <strong>+0 Tension</strong>.<br><strong>Exact Match (Yours = Fish)</strong> → Fish loses <strong>−1d6 Strength</strong> (min 1d6; if already 1d6, −1 Tension).<br>Yours &lt; Fish → Tension <strong>+(Fish − Yours)</strong>. <em>Unblocked Fish dice hit for full value!</em></div>
+        <div class="action-item"><strong>⚙️ Reel In (die 3+, Catfish 4+)</strong>Distance <strong>−1</strong>, Tension <strong>+1</strong>.<br>Using a <strong>6</strong> is a clean retrieve: Distance <strong>−1</strong>, Tension <strong>+0</strong>!</div>
+        <div class="action-item"><strong>🔄 Slip Drag (any die)</strong>Distance <strong>+1</strong>, Tension <strong>−2</strong> (min 0) and <strong>neutralizes 1 Fish die</strong>.</div>
+        <div class="action-item"><strong>🧤 Smooth Control (any die)</strong>Reduces Tension by <strong>−1</strong> (min 0).</div>
+      </div>
+      <div class="end-round-strip">
+        <div class="outcome-pill outcome-danger"><strong>Tension ≥ 10:</strong> 💥 Line Snap! Escaped, <strong>−1 rig</strong></div>
+        <div class="outcome-pill outcome-warn"><strong>Distance ≥ 6:</strong> 🌿 Escaped in snags (rig intact)</div>
+        <div class="outcome-pill outcome-good"><strong>Distance ≤ 0 (Tens. &lt; 10):</strong> 🧺 Landed! Log points</div>
+      </div>
+    </section>
+
+    <section class="tracker-card">
+      <h2>5. Field Tracker <span>Mark with pencil or slide tokens/clips along the tracks</span></h2>
+      <div class="tracker-top-row">
+        <div class="track-group"><strong>Hours:</strong><span class="box-cell">1</span><span class="box-cell">2</span><span class="box-cell">3</span><span class="box-cell">4</span><span>|</span><span class="box-cell evening">5</span><span class="box-cell evening">6</span><span class="box-cell evening">7</span><span class="box-cell evening">8</span></div>
+        <div class="track-group"><strong>Rigs:</strong><span class="box-cell"></span><span class="box-cell"></span><span class="box-cell"></span></div>
+        <div class="track-group"><strong>Groundbait:</strong><span class="box-cell"></span><span class="box-cell"></span><span class="box-cell"></span></div>
+      </div>
+      <div class="scale-row"><div class="scale-label">Distance:</div><div class="scale-cells dist"><div class="scale-step step-good"><strong>0</strong>Netted</div><div class="scale-step"><strong>1</strong>Bream 1d6</div><div class="scale-step"><strong>2</strong>Reeds</div><div class="scale-step"><strong>3</strong>Drop-off</div><div class="scale-step"><strong>4</strong>Deep Hole</div><div class="scale-step"><strong>5</strong>Edge</div><div class="scale-step step-warn"><strong>6</strong>Escaped!</div></div></div>
+      <div class="scale-row"><div class="scale-label">Tension:</div><div class="scale-cells tens"><div class="scale-step"><strong>0</strong>Start</div><div class="scale-step"><strong>1</strong>—</div><div class="scale-step"><strong>2</strong>Zander</div><div class="scale-step"><strong>3</strong>—</div><div class="scale-step"><strong>4</strong>—</div><div class="scale-step"><strong>5</strong>—</div><div class="scale-step"><strong>6</strong>—</div><div class="scale-step step-warn"><strong>7</strong>Hum</div><div class="scale-step step-warn"><strong>8</strong>Risk</div><div class="scale-step step-warn"><strong>9</strong>Limit</div><div class="scale-step step-danger"><strong>10</strong>SNAP</div></div></div>
+      <div class="tracker-bottom">
+        <div class="catch-notes"><strong>Keepnet (fish &amp; pts):</strong> &nbsp; Total: _________ pts<div class="catch-lines"><div class="catch-line">1.</div><div class="catch-line">5.</div><div class="catch-line">2.</div><div class="catch-line">6.</div><div class="catch-line">3.</div><div class="catch-line">7.</div><div class="catch-line">4.</div><div class="catch-line">8.</div></div></div>
+        <div class="ranks-box"><strong>Solo Ranks / Tiebreaker:</strong><ul class="ranks-list"><li><strong>&lt; 15:</strong> Enough for Fish Soup</li><li><strong>15–29:</strong> Seasoned Angler</li><li><strong>30–44:</strong> Terror of the Lake</li><li><strong>45+:</strong> Legend of the Deep</li></ul><div style="margin-top:2px;color:#4b5d63;">Multiplayer tiebreaker: biggest single trophy fish.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="sheet page-break" id="pnp-sheet-2">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🏕️ Line Tension — Fishing Season (Sheet 2 · v6.2)</h1>
+        <p>Multi-Day Campaign (4+ days), waterbody-adapted weather &amp; Warden Tackle Shop</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🪙 Start: 4 Coins</span>
+        <span class="pill">💰 1 Catch Pt = 1 Coin</span>
+        <span class="pill">🔁 Daily Min: 2🪝 &amp; 2🌾</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Waterbody Weather (roll 1d6 at Hour 1 &amp; reroll at Hour 5; names adapt to waterbody)</h2>
+      <table>
+        <thead><tr><th class="tc">d6</th><th>Weather (Lake / River / Ice / Sea)</th><th>Universal Zone Effect (Zone 1 · Zone 2 · Zone 3)</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1</strong></td><td>☀️ Calm / Crisp Sunshine / Sea Calm</td><td>+1 Water sum in <strong>Zone 1</strong>; Strike Now threshold is <strong>5–6</strong> (+1) in <strong>Zones 2 &amp; 3</strong></td></tr>
+          <tr><td class="tc"><strong>2</strong></td><td>🌤️ Light Ripple / Light Frost / Sea Breeze</td><td>No penalties or bonuses — standard conditions</td></tr>
+          <tr><td class="tc"><strong>3</strong></td><td>🌫️ Fog / Freezing Haze / Coastal Fog</td><td>Closer cast: <strong>Zone 2</strong> starts at <strong>2</strong>, <strong>Zone 3</strong> at <strong>3</strong>; Strike Now <strong>5–6</strong> (+1)</td></tr>
+          <tr><td class="tc"><strong>4</strong></td><td>💨 Wind / Drifting Snow / Fresh Swell</td><td>+1 Water sum in <strong>Zone 2</strong>; dice of <strong>1</strong> in Smooth Control give 0 relief</td></tr>
+          <tr><td class="tc"><strong>5</strong></td><td>🌧️ Rain / 🌨️ Winter Thaw / Sea Squall</td><td>On Let It Swallow, rerolled 1s succeed already on <strong>2–6</strong></td></tr>
+          <tr><td class="tc"><strong>6</strong></td><td>⛈️ Thunderstorm / 🌬️ Blizzard / Bay Gale</td><td>+2 Water sum in <strong>Zones 2 &amp; 3</strong>, but fight starts with <strong>+1 Tension</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. Warden Tackle Shop — Permanent Gear (1 slot each + passive tackle box items)</h2>
+      <table>
+        <thead><tr><th>Slot</th><th>Item</th><th class="tc">Cost</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Rod</td><td><strong>Ultralight / Carp Feeder</strong></td><td class="tc">5–7 🪙</td><td>Ultralight: 1d6 ×2 pts/coins (Line 8); Feeder: 1× "Yours = Fish+1" Match</td></tr>
+          <tr><td>Rod</td><td><strong>Jig Spinning Rod</strong></td><td class="tc">6 🪙</td><td>Once per round, reroll 1 unassigned Angler die</td></tr>
+          <tr><td>Rod</td><td><strong>Ice (6🪙) / Surf (8🪙)</strong></td><td class="tc">6–8🪙</td><td>Ice: +1 Line &amp; blocks rim bump; Surf: +1 Line, Reef/Drop −1 Dist.</td></tr>
+          <tr><td>Reel</td><td><strong>Baitrunner / Power</strong></td><td class="tc">6–7 🪙</td><td>Baitrunner: Drag <strong>−3</strong>; Power: negates Catfish (3+), 5–6 reel +0 Tens.</td></tr>
+          <tr><td>Reel</td><td><strong>High-Speed / Multiplier</strong></td><td class="tc">6–8 🪙</td><td>Speed: 6 → −2 Dist. (+1 Tens.); Multiplier: negates current, 5–6 +0 Tens.</td></tr>
+          <tr><td>Line</td><td><strong>Braided / Shock Leader</strong></td><td class="tc">6 🪙</td><td>Braid: +2 Limit (12), 1→0; Shock: +1 Limit, shields Reef &amp; ice rim</td></tr>
+          <tr><td>Line</td><td><strong>Fluoro / Titanium</strong></td><td class="tc">4–5 🪙</td><td>Fluoro: −1 Strike &amp; Reef shield; Titanium: Tailwalk unlocked, Reef shield</td></tr>
+          <tr><td>Box</td><td><strong>Long Net / Ice Gaff</strong></td><td class="tc">6 🪙</td><td>Net: land 1d6 at ≤1; Gaff: on Ice &amp; Sea land ≤2d6 at ≤1 Dist.</td></tr>
+          <tr><td>Box</td><td><strong>Fish Finder / Camera</strong></td><td class="tc">5–7 🪙</td><td>Finder: evening + Bait +1; Camera: 4/4 (spots on bite, charge 1 🪙)</td></tr>
+          <tr><td>Apparel</td><td><strong>Glasses/Drogue/Scoop/Waders/Net/Gloves</strong></td><td class="tc">4–6 🪙</td><td>Glasses: no glare; Drogue: 3-step drift &amp; ½ breach; Scoop: Ice; Waders: −1 shore; Net: bugs; Gloves: Rd6</td></tr>
+          <tr><td>Boats</td><td><strong>PVC (10) / Wood (15) / Alu (22)</strong></td><td class="tc">10–22</td><td>Hull HP 1 / 2 / 3 (3/4/5 repairs); Wood ignores Lake wind drift; Alu halves reef/snag risk</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>3. Lures &amp; Supplies</h2>
+        <table>
+          <thead><tr><th>Item</th><th class="tc">Cost</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Maggots</strong> (×2)</td><td class="tc">2 🪙</td><td>Auto-reroll one 1 in Reeds/Drop-off</td></tr>
+            <tr><td><strong>Boilies</strong> (×2)</td><td class="tc">3 🪙</td><td>Sum &lt;7 misses; 7+ adds +3 to Water sum</td></tr>
+            <tr><td><strong>Wobbler</strong> (∞)</td><td class="tc">5 🪙</td><td>+2 sum at Drop-off/Deep Hole; lost on snap/snag</td></tr>
+            <tr><td><strong>Catfish Clonk</strong> (×1)</td><td class="tc">4 🪙</td><td>In Deep Hole turns lowest Water die into 6</td></tr>
+            <tr><td><strong>Ice Jig / Sea Pilker</strong> (×2)</td><td class="tc">4–5 🪙</td><td>Ice +2 (reroll 1) / Sea +2 (raise 1–2→4)</td></tr>
+            <tr><td><strong>Bloodworm / Krill</strong> (×2)</td><td class="tc">3 🪙</td><td>Bait: Ice +2 &amp; Strike −1 / Sea +2 &amp; 1→3</td></tr>
+            <tr><td><strong>Retriever / Batteries</strong></td><td class="tc">2–3 🪙</td><td>Saves rig (3🪙) / Camera charge 4/4 (2🪙)</td></tr>
+            <tr><td><strong>Patch Kit / Insurance</strong></td><td class="tc">2–4 🪙</td><td>3/3 hull patch (2🪙) / 2-day cover up to 12🪙 (4🪙)</td></tr>
+            <tr><td><strong>Boat Rent / Rig</strong></td><td class="tc">2 🪙</td><td>1-day boat (resets end of day) / +1 rig (max 5)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>4. Warden Quests (1 waterbody + 1 general • see Sheet 4)</h2>
+        <ul class="bite-list">
+          <li><strong>🏞️ Lake / 🌊 River (+3/+4 🪙):</strong> Reeds/Backwater (+3), Drop-off/Riffle (+3), Deep Hole/Channel (+4).</li>
+          <li><strong>❄️ Ice / ⚓ Sea (+3/+4 🪙):</strong> Under-Ice Reeds/Surf &amp; Pier (+3), Ice Ridge/Rocky Reef (+3), Wintering Pit/Sea Drop-off (+4).</li>
+          <li><strong>🌍 Double Catch (+3 🪙):</strong> catch ≥ 2 fish today.</li>
+          <li><strong>🌍 Careful Master (+3 🪙):</strong> 0 snaps &amp; ≥ 1 catch today.</li>
+          <li><strong>🌍 Heavy Keepnet / Sled (+4 🪙):</strong> score ≥ 12 points today.</li>
+          <li><strong>🌍 Ice-Cold Reflexes (+3 🪙):</strong> ≥ 1 Exact Match today (all 40 species on Sheet 3).</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="tracker-card">
+      <h2>5. Campaign Log <span>Track season days, coins, and gear</span></h2>
+      <div class="tracker-top-row">
+        <div class="track-group"><strong>Season Days:</strong><span class="box-cell">1</span><span class="box-cell">2</span><span class="box-cell">3</span><span class="box-cell">4</span><span>+ extra:</span><span class="box-cell">5</span><span class="box-cell">6</span></div>
+        <div><strong>Coins:</strong> __________ 🪙</div>
+        <div><strong>Retrievers:</strong> ☐ ☐ ☐</div>
+      </div>
+      <div class="catch-lines">
+        <div class="catch-line">Rod:</div><div class="catch-line">Box (Long Net / Fish Finder):</div>
+        <div class="catch-line">Reel:</div><div class="catch-line">Lures:</div>
+        <div class="catch-line">Line / Leader:</div><div class="catch-line">Daily Points:</div>
+      </div>
+    </section>
+  </section>
+
+  <section class="sheet sheet-compact page-break" id="pnp-sheet-3">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🗺️ Line Tension — Waterbody Zones &amp; Inhabitants (Sheet 3 · v6.2)</h1>
+        <p>Complete atlas of 4 waterbodies, 12 zones, and all 40 fish species with points &amp; traits</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🎲 Mystery 1d6: 1–3 Species A / 4–6 Species B</span>
+        <span class="pill">🐟 40 Species (10 per waterbody)</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Waterbody Zones &amp; Location Rules</h2>
+      <table class="species-table">
+        <thead><tr><th>Waterbody</th><th>Zone 1 (Dist. 2, 1d6)</th><th>Zone 2 (Dist. 3, 2d6)</th><th>Zone 3 (Dist. 4, 3d6, 1-1-1 snag)</th><th>Special Location Rules</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🏞️ Forest Lake</strong></td><td>Reeds <em>(Shallows)</em></td><td>Drop-off <em>(Midwater)</em></td><td>Deep Hole <em>(Snags)</em></td><td>Boat allowed (Zones 2/3 −1 Dist., Anchor / weigh −3 Tens.). Unanchored drift → reed shallows (4+ oars).</td></tr>
+          <tr><td><strong>🌊 Fast River</strong></td><td>Backwater <em>(Slack)</em></td><td>Riffle <em>(Current)</em></td><td>Main Channel <em>(Flow)</em></td><td>Zones 2 &amp; 3 at Dist. 3+ without Reel In: <strong>+1 Tens.</strong>; drift +1 Water (+1 Dist.), can ground in reeds.</td></tr>
+          <tr><td><strong>❄️ Winter Ice</strong></td><td>Under-Ice Reeds</td><td>Ice Ridge</td><td>Wintering Pit</td><td><strong>No boats!</strong> Thin rig (<strong>−1 Max Line</strong>); at Dist. 1 (Str ≥ 2) unblocked ≥5 bumps ice rim: <strong>+1 Tens.</strong></td></tr>
+          <tr><td><strong>⚓ Sea Bay</strong></td><td>Surf &amp; Pier</td><td>Rocky Reef</td><td>Sea Drop-off</td><td><strong>High/Low Tide</strong> (+1 Surf/Drop-off). Reef unblocked 6 frays line; unanchored drift hits Rocky Reef (breach)!</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="atlas-grid">
+      <section class="card">
+        <h2>🏞️ Forest Lake (10 Species)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Sum (Str)</th><th>Species A (1–3) · Pts · Trait</th><th>Species B (4–6) · Pts · Trait</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Roach</strong> (1) — none</td><td><strong>Rudd</strong> (2) — +1 next shallow cast</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Perch</strong> (3) — none</td><td><strong>Crucian</strong> (4) — on 6, Reel In +1 Tens.</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Bream</strong> (6) — at Dist. 1 drops to 1d6</td><td><strong>Tench</strong> (7) — unblocked 5–6: +1 Tens.</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Pike</strong> (11) — doubles lock Slip Drag</td><td><strong>Grass Carp</strong> (13) — Dist. 1 (&lt;3) → 3d6</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Wild Carp</strong> (15) — every 6 hits for 7</td><td><strong>Wels Catfish</strong> (20) — Reel In needs 4+</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>🌊 Fast River (10 Species)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Sum (Str)</th><th>Species A (1–3) · Pts · Trait</th><th>Species B (4–6) · Pts · Trait</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Gudgeon</strong> (1) — +2 next Channel cast</td><td><strong>Dace</strong> (2) — none</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Chub</strong> (5) — tires to 1d6 Round 3</td><td><strong>Nase</strong> (4) — on 6, Reel In +1 Tens.</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Grayling</strong> (8) — Tension ≥8 escapes!</td><td><strong>Burbot</strong> (7) — Reel In needs 4+</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Zander</strong> (10) — starts at Tens. 2</td><td><strong>Asp</strong> (12) — Tens. 2; doubles +1 Dist.</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Barbel</strong> (16) — Dist. 3+ min 2d6 (Match −1)</td><td><strong>Taimen</strong> (22) — unblocked 6 → +1 Dist.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>❄️ Winter Ice (10 Species)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Sum (Str)</th><th>Species A (1–3) · Pts · Trait</th><th>Species B (4–6) · Pts · Trait</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Ruffe</strong> (2) — +2 next Pit cast</td><td><strong>Smelt</strong> (3) — +1 next shallow cast</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Ice Perch</strong> (4) — tires to 1d6 Round 3</td><td><strong>Vendace</strong> (5) — Tension ≥8 escapes!</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Whitefish</strong> (8) — doubles Dist. 1 → +1 Dist.</td><td><strong>Ice Bream</strong> (8) — Dist. 1 → 1d6</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Rainbow Trout</strong> (12) — doubles lock Drag</td><td><strong>Ice Zander</strong> (13) — starts at Tens. 2</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Deep Ice Pike</strong> (18) — every 6 hits for 7</td><td><strong>Trophy Burbot</strong> (20) — Reel In 4+</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>⚓ Sea Bay (10 Species)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Sum (Str)</th><th>Species A (1–3) · Pts · Trait</th><th>Species B (4–6) · Pts · Trait</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Round Goby</strong> (2) — +2 next Drop-off</td><td><strong>Horse Mackerel</strong> (3) — +1 next Surf</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Mackerel</strong> (5) — tires to 1d6 Round 3</td><td><strong>Garfish</strong> (5) — doubles lock Slip Drag</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Sea Flounder</strong> (8) — Reel In 4+</td><td><strong>Seabass</strong> (9) — unblocked 5–6: +1 Tens.</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Atlantic Cod</strong> (13) — Dist. 1 → 1d6</td><td><strong>Pollock</strong> (14) — Tens. 2; doubles +1 Dist.</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Halibut</strong> (20) — Dist. 3+ min 2d6</td><td><strong>Bluefin Tuna</strong> (22) — unblocked 6 → +1 Dist.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div class="note-box">
+      <strong>Tabletop Mystery Rule:</strong> when a fish hooks, roll <strong>1d6</strong> (1–3 Species A, 4–6 Species B) face-down until its trait triggers, Camera (4/4) reveals it, or it is landed. On <strong>Hard/Extreme</strong>, rolling <code>1+1</code> when landing a 1d6 fish in Zone 3 triggers a <strong>Predator Strike</strong> (Pike / Taimen / Deep Ice Pike / Bluefin Tuna hooks on, with the small fish kept as a bonus!).
+    </div>
+  </section>
+
+  <section class="sheet sheet-compact page-break" id="pnp-sheet-4">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🚨 Line Tension — Warden Quests &amp; Fishery Warden (Sheet 4 · v6.2)</h1>
+        <p>1d6 dice-roll generators for daily missions, protected species, raids &amp; night modifiers</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🎲 Roll 1d6 = Table Lookup</span>
+        <span class="pill">🚨 Bag Limit: 3 (8h) / 1 (2h)</span>
+      </div>
+    </header>
+
+    <div class="dice-gen-panel no-print">
+      <div class="dice-gen-controls">
+        <strong>🎲 Quick Daily Dice Generator:</strong>
+        <select id="gen-water" class="gen-select">
+          <option value="lake">🏞️ Forest Lake</option>
+          <option value="river">🌊 Fast River</option>
+          <option value="ice">❄️ Winter Ice</option>
+          <option value="sea">⚓ Sea Bay</option>
+        </select>
+        <select id="gen-trip" class="gen-select">
+          <option value="8h">⏱️ 8 Hours (Limit 3)</option>
+          <option value="2h">⚡ 2 Hours (Limit 1)</option>
+        </select>
+        <select id="gen-weather" class="gen-select">
+          <option value="calm">☀️ Calm</option>
+          <option value="breeze">🌤️ Breeze</option>
+          <option value="fog">🌫️ Fog</option>
+          <option value="wind">💨 Wind</option>
+          <option value="rain">🌧️ Rain</option>
+          <option value="storm">⛈️ Storm</option>
+        </select>
+        <select id="gen-time" class="gen-select">
+          <option value="day">☀️ Day</option>
+          <option value="dawn">🌅 Dawn / Dusk</option>
+          <option value="moonlit">🌕 Moonlit</option>
+          <option value="moonless">🌑 Moonless</option>
+        </select>
+        <button type="button" class="gen-btn" id="btn-gen-day">🎲 Roll Daily Briefing</button>
+        <button type="button" class="gen-btn alt" id="btn-gen-raid">🚨 Roll Warden Raid (1d6)</button>
+        <button type="button" class="gen-btn" id="btn-gen-hazard">✨ Roll Hazard Die (1d6)</button>
+        <button type="button" class="gen-btn ghost" id="btn-gen-clear">↺ Clear Sheet</button>
+      </div>
+      <div class="gen-out" id="gen-summary">Choose a waterbody and click "Roll Daily Briefing" to generate quests, weather, and Fishery Warden directives.</div>
+    </div>
+
+    <section class="card">
+      <h2>1. Warden Quests — Roll 2×1d6 (Die 1: Waterbody Zone, Die 2: General Mastery)</h2>
+      <table class="species-table">
+        <thead><tr><th class="tc">1d6 (Zone)</th><th>Reward</th><th>🏞️ Lake</th><th>🌊 River</th><th>❄️ Winter Ice</th><th>⚓ Sea Bay</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1–2</strong></td><td class="tc">+3 🪙</td><td><strong>Lake Shallows:</strong> Reeds</td><td><strong>River Backwater:</strong> Backwater</td><td><strong>First Ice Hole:</strong> Under-Ice Reeds</td><td><strong>Surf Caster:</strong> Surf &amp; Pier</td></tr>
+          <tr><td class="tc"><strong>3–4</strong></td><td class="tc">+3 🪙</td><td><strong>Lake Drop-off:</strong> Drop-off</td><td><strong>River Riffle:</strong> Riffle</td><td><strong>Ridge Hunter:</strong> Ice Ridge</td><td><strong>Reef Raider:</strong> Rocky Reef</td></tr>
+          <tr><td class="tc"><strong>5–6</strong></td><td class="tc">+4 🪙</td><td><strong>Lake Abyss:</strong> Deep Hole</td><td><strong>Channel Master:</strong> Main Channel</td><td><strong>Wintering Pit:</strong> Wintering Pit</td><td><strong>Deep Shelf:</strong> Sea Drop-off</td></tr>
+        </tbody>
+      </table>
+      <table class="species-table" style="margin-top:3px;">
+        <thead><tr><th class="tc">1d6 (Gen.)</th><th>Reward</th><th>General Mission (title adapts to chosen waterbody)</th><th>Completion Goal</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1–2</strong></td><td class="tc">+3 🪙</td><td><strong>Double Soup</strong> (Lake) / <strong>River Brace</strong> / <strong>Two Holes</strong> (Ice) / <strong>Coastal Double</strong> (Sea)</td><td>Catch at least <strong>2 fish</strong> today</td></tr>
+          <tr><td class="tc"><strong>3</strong></td><td class="tc">+3 🪙</td><td><strong>Careful Master</strong> / <strong>Clean Drift</strong> / <strong>Thin Rig Intact</strong> / <strong>Leader Saved</strong></td><td>Finish day with <strong>0 snaps</strong> &amp; ≥ <strong>1 catch</strong></td></tr>
+          <tr><td class="tc"><strong>4</strong></td><td class="tc">+3 🪙</td><td><strong>Ice-Cold Reflexes</strong> / <strong>Stream Strike</strong> / <strong>Steady Tip-Up</strong> / <strong>Saltwater Nerve</strong></td><td>Score at least <strong>1 Exact Match</strong></td></tr>
+          <tr><td class="tc"><strong>5</strong></td><td class="tc">+4 🪙</td><td><strong>Heavy Keepnet</strong> / <strong>Heavy Stringer</strong> / <strong>Full Sled</strong> / <strong>Pier Cooler</strong></td><td>Score at least <strong>12 catch points</strong> today</td></tr>
+          <tr><td class="tc"><strong>6</strong></td><td class="tc">+4 🪙</td><td><strong>Special Warden Order</strong> (or Angler picks from 1–5)</td><td>Land any <strong>3d6 (12–18)</strong> trophy fish</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. Fishery Warden Directives — Roll 1d6 (Protected Species &amp; Daily Regime)</h2>
+      <table class="species-table">
+        <thead><tr><th class="tc">1d6</th><th>🏞️ Lake</th><th>🌊 River</th><th>❄️ Winter Ice</th><th>⚓ Sea Bay</th><th>Daily Patrol Rule</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1</strong></td><td>Tench (7)</td><td>Grayling (8)</td><td>Whitefish (8)</td><td>Seabass (9)</td><td>Standard: bag limit <strong>3</strong> (8h) / <strong>1</strong> (2h)</td></tr>
+          <tr><td class="tc"><strong>2</strong></td><td>Bream (6)</td><td>Barbel (16)</td><td>Rainbow Trout (12)</td><td>Atlantic Cod (13)</td><td>Standard: bag limit <strong>3</strong> (8h) / <strong>1</strong> (2h)</td></tr>
+          <tr><td class="tc"><strong>3</strong></td><td>Northern Pike (11)</td><td>Burbot (7)</td><td>Ice Zander (13)</td><td>Halibut (20)</td><td>Standard: bag limit <strong>3</strong> (8h) / <strong>1</strong> (2h)</td></tr>
+          <tr><td class="tc"><strong>4</strong></td><td>Wild Carp (15)</td><td>Taimen (22)</td><td>Trophy Burbot (20)</td><td>Bluefin Tuna (22)</td><td>Standard: bag limit <strong>3</strong> (8h) / <strong>1</strong> (2h)</td></tr>
+          <tr><td class="tc"><strong>5</strong></td><td colspan="4">Reroll <code>1–4</code> for protected species</td><td><strong>Strict Quota:</strong> bag limit drops to <strong>2</strong> (or 1 in 2h)</td></tr>
+          <tr><td class="tc"><strong>6</strong></td><td colspan="4">Reroll <code>1–4</code> for protected species</td><td><strong>Conservation Grant:</strong> honest bonus becomes <strong>+4 pts / +3 🪙</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>3. Catch Decision &amp; Warden Raid Roll (1d6)</h2>
+        <ul class="bite-list">
+          <li><strong>Keep in Net:</strong> 100% pts. Protected species or over limit → <strong>+1 Violation</strong> &amp; roll 1d6 raid: triggers on <strong>4–6</strong> (day/🌕) or <strong>5–6</strong> (🌑 moonless).</li>
+          <li><strong>Catch &amp; Release:</strong> <strong>50%</strong> pts (rounded up); protected species → <strong>100% pts + 2 🪙</strong>.</li>
+          <li><strong>End-of-Day Check:</strong> unpunished violations → raid on <strong>2–6</strong> (day/🌕) or <strong>4–6</strong> (🌑).</li>
+          <li><strong>Raid Fine:</strong> confiscates illegal fish and deducts <strong>−5 pts / −4 🪙</strong>.</li>
+          <li><strong>Honest Angler:</strong> 0 violations &amp; ≥1 release → <strong>+3 pts / +2 🪙</strong> (+4/+3 on roll 6).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Night Fishing &amp; Hard Modifiers (1d6)</h2>
+        <ul class="bite-list">
+          <li><strong>Moon Phase (1d6):</strong> <strong>1–3 🌕 Moonlit</strong> (Zone 2 +2 Water, Zone 1 −1) • <strong>4–6 🌑 Moonless</strong> (3rd die blind; <code>1-1-2</code> snags Zone 3; <strong>🔦 Headlamp 3/3</strong> reveals 3rd die, adds +1 Tens. at Dist. 1).</li>
+          <li><strong>1d6 Hard Mod:</strong> <strong>1</strong> Fatigue (−1 top die Rd 4+) • <strong>2</strong> Backlash (1-1 locks Reel) • <strong>3</strong> Pressure (−1/repeat) • <strong>4</strong> Predator (<code>1+1</code> Zone 3) • <strong>5</strong> Boat Drift (toggle) • <strong>6</strong> Warden.</li>
+          <li><strong>1d6 Hazard Die (Super-Hard · water/weather/time):</strong> <strong>1</strong> reeds/slush/midges (Net/Scoop/Waders) • <strong>2</strong> drift/frost/glare (Gloves/Glasses) • <strong>3</strong> deep/ice crack/rip (Drogue) • <strong>4</strong> glare/fog/rain/dark (Glasses/Gloves/Finder) • <strong>5</strong> glare/murk/freeze (Glasses/Scoop) • <strong>6</strong> reef/rim/storm (Drogue/Alu).</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="tracker-card">
+      <h2>5. Daily Warden &amp; Patrol Log <span>Fill in with pencil or roll with buttons above</span></h2>
+      <div class="catch-lines">
+        <div class="catch-line">Waterbody / Weather (AM/PM): <span class="gen-val" id="gen-water-weather"></span></div>
+        <div class="catch-line">Protected Species / Bag Limit: <span class="gen-val" id="gen-warden-rule"></span></div>
+        <div class="catch-line">Quest 1 (Waterbody): <span class="gen-val" id="gen-q1"></span></div>
+        <div class="catch-line">Quest 2 (Mastery): <span class="gen-val" id="gen-q2"></span></div>
+        <div class="catch-line">Moon / Hard Modifier: <span class="gen-val" id="gen-night-mod"></span></div>
+        <div class="catch-line">Net ☐ ☐ ☐ · Released: ___ · Violations: ___</div>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    (function () {
+      var DATA = {
+        lake: {
+          name: '🏞️ Forest Lake',
+          q: ['Lake Shallows (Reeds, +3 🪙)', 'Lake Drop-off (Drop-off, +3 🪙)', 'Lake Abyss (Deep Hole, +4 🪙)'],
+          anyQ: ['Double Soup (≥2 fish, +3 🪙)', 'Careful Master (0 snaps, +3 🪙)', 'Ice-Cold Reflexes (≥1 Match, +3 🪙)', 'Heavy Keepnet (≥12 pts, +4 🪙)', 'Special Order (3d6 12–18, +4 🪙)'],
+          prot: ['Tench (7)', 'Bream (6)', 'Northern Pike (11)', 'Wild Carp (15)'],
+          w: ['☀️ Calm', '🌤️ Light Ripple', '🌫️ Lake Fog', '💨 Gusty Wind', '🌧️ Warm Rain', '⛈️ Thunderstorm']
+        },
+        river: {
+          name: '🌊 Fast River',
+          q: ['River Backwater (Backwater, +3 🪙)', 'River Riffle (Riffle, +3 🪙)', 'Channel Master (Channel, +4 🪙)'],
+          anyQ: ['River Brace (≥2 fish, +3 🪙)', 'Clean Drift (0 snaps, +3 🪙)', 'Stream Strike (≥1 Match, +3 🪙)', 'Heavy Stringer (≥12 pts, +4 🪙)', 'Special Order (3d6 12–18, +4 🪙)'],
+          prot: ['Grayling (8)', 'Barbel (16)', 'Burbot (7)', 'Taimen (22)'],
+          w: ['☀️ River Calm', '🌤️ River Breeze', '🌫️ Channel Mist', '💨 Headwind', '🌧️ River Downpour', '⛈️ River Squall']
+        },
+        ice: {
+          name: '❄️ Winter Ice',
+          q: ['First Ice Hole (Reeds, +3 🪙)', 'Ridge Hunter (Ice Ridge, +3 🪙)', 'Wintering Pit (Pit, +4 🪙)'],
+          anyQ: ['Two Ice Holes (≥2 fish, +3 🪙)', 'Thin Rig Intact (0 snaps, +3 🪙)', 'Steady Tip-Up (≥1 Match, +3 🪙)', 'Full Sled (≥12 pts, +4 🪙)', 'Special Order (3d6 12–18, +4 🪙)'],
+          prot: ['Whitefish (8)', 'Rainbow Trout (12)', 'Ice Zander (13)', 'Trophy Burbot (20)'],
+          w: ['☀️ Crisp Sunshine', '🌤️ Light Frost', '🌫️ Freezing Haze', '💨 Drifting Snow', '🌨️ Winter Thaw', '🌬️ Blizzard']
+        },
+        sea: {
+          name: '⚓ Sea Bay',
+          q: ['Surf Caster (Surf & Pier, +3 🪙)', 'Reef Raider (Rocky Reef, +3 🪙)', 'Deep Shelf (Sea Drop-off, +4 🪙)'],
+          anyQ: ['Coastal Double (≥2 fish, +3 🪙)', 'Leader Saved (0 snaps, +3 🪙)', 'Saltwater Nerve (≥1 Match, +3 🪙)', 'Full Pier Cooler (≥12 pts, +4 🪙)', 'Special Order (3d6 12–18, +4 🪙)'],
+          prot: ['Seabass (9)', 'Atlantic Cod (13)', 'Halibut (20)', 'Bluefin Tuna (22)'],
+          w: ['☀️ Sea Calm', '🌤️ Sea Breeze', '🌫️ Coastal Fog', '💨 Fresh Swell', '🌧️ Sea Squall', '⛈️ Bay Gale']
+        }
+      };
+      var MODS = ['Fatigue (1)', 'Backlash (2)', 'Spot Pressure (3)', 'Predator Strike (4)', 'Warden (5)'];
+      var lastMoon = 1;
+      function d6() { return Math.floor(Math.random() * 6) + 1; }
+      function setTxt(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+
+      document.getElementById('btn-gen-day').addEventListener('click', function () {
+        var wid = document.getElementById('gen-water').value;
+        var trip = document.getElementById('gen-trip').value;
+        var wb = DATA[wid] || DATA.lake;
+        var rQ1 = d6(), rQ2 = d6(), rW1 = d6(), rW2 = d6(), rMoon = d6(), rSpec = d6(), rMod = d6();
+        while (rW2 === rW1) rW2 = d6();
+        lastMoon = rMoon;
+        var q1 = wb.q[Math.floor((rQ1 - 1) / 2)];
+        var q2Idx = rQ2 <= 2 ? 0 : (rQ2 === 3 ? 1 : (rQ2 === 4 ? 2 : (rQ2 === 5 ? 3 : 4)));
+        var q2 = wb.anyQ[q2Idx];
+        var protIdx = rSpec <= 4 ? (rSpec - 1) : Math.floor(Math.random() * 4);
+        var limit = trip === '2h' ? 1 : (rSpec === 5 ? 2 : 3);
+        var extra = rSpec === 5 ? ' (strict)' : (rSpec === 6 ? ' (+4 pts/+3 🪙 grant)' : '');
+        var moonTxt = rMoon <= 3 ? '🌕 Moonlit' : '🌑 Moonless';
+        var modTxt = rMod <= 5 ? MODS[rMod - 1] : (MODS[Math.floor(Math.random() * 5)] + ' + Warden');
+        setTxt('gen-water-weather', wb.name + ' · ' + wb.w[rW1 - 1] + ' / ' + wb.w[rW2 - 1]);
+        setTxt('gen-warden-rule', wb.prot[protIdx] + ' · limit ' + limit + extra);
+        setTxt('gen-q1', '[' + rQ1 + '] ' + q1);
+        setTxt('gen-q2', '[' + rQ2 + '] ' + q2);
+        setTxt('gen-night-mod', '[' + rMoon + '] ' + moonTxt + ' · [' + rMod + '] ' + modTxt);
+        setTxt('gen-summary', 'Rolled: Quests [' + rQ1 + ',' + rQ2 + '] • Weather [' + rW1 + '→' + rW2 + '] • Warden [' + rSpec + '] (' + wb.prot[protIdx] + ', limit ' + limit + ') • ' + moonTxt + ' • ' + modTxt + '. Sheet 4 log filled!');
+      });
+
+      document.getElementById('btn-gen-raid').addEventListener('click', function () {
+        var r = d6();
+        var moonless = lastMoon >= 4;
+        var midHit = r >= (moonless ? 5 : 4);
+        var endHit = r >= (moonless ? 4 : 2);
+        setTxt('gen-summary', '🚨 Warden Raid Roll: [' + r + '] (' + (moonless ? '🌑 Moonless' : '🌕 Day/Moonlit') + ') → Mid-day: ' + (midHit ? 'RAID!' : 'Clear') + ' • End-of-day: ' + (endHit ? 'RAID!' : 'Clear'));
+      });
+
+      var HAZARDS = [
+        '🌿 Inshore push into reed shallows!',
+        '🌊 Cross-drift toward Zone 2 (+1 Dist. unanchored)',
+        '🌀 Outward pull toward deep Zone 3',
+        '✨ Blinding glare (+1 strike, 1st Angler die blind)',
+        '☀️ Heavy glare (top Fish die hidden) + drift',
+        '💥 Reef/snag impact (100% breach unanchored / 50% anchored)'
+      ];
+      document.getElementById('btn-gen-hazard').addEventListener('click', function () {
+        var r = d6(), wid = document.getElementById('gen-water').value, wId = document.getElementById('gen-weather').value, tId = document.getElementById('gen-time').value;
+        var msg = HAZARDS[r - 1];
+        if (wid === 'ice' && r === 1) msg = '🧊 Hole Slush (+1 Strike / +1 Reel Tens.; blocked by Ice Scoop)';
+        else if (wid === 'ice' && r === 2) msg = '🌬️ Snowdrift (lowest die −1; blocked by Gloves)';
+        else if (wid === 'ice' && r === 3) msg = '❄️ Cracking Ice (+1 Dist. in Zone 1–2)';
+        else if (wid === 'ice' && r === 5) msg = '🧊 Frozen Guides (top fish die hidden, Drag −1; blocked by Ice Scoop)';
+        else if ((wid === 'lake' || wid === 'river') && tId === 'dawn' && r === 1 && (wId === 'calm' || wId === 'fog' || wId === 'rain')) msg = '🦟 Midge Swarm (+1 Strike, lowest die −1; blocked by Mosquito Net)';
+        else if (r === 4 && wId === 'fog') msg = '🌫️ Thick Fog (1st die blind; blocked by Fish Finder)';
+        else if (r === 4 && wId === 'rain') msg = '🌧️ Slick Rain Handle (highest odd die −1; blocked by Gloves)';
+        else if (r === 4 && tId === 'moonless') msg = '🌑 Moonless Dark (1st die blind, +1 Strike)';
+        else if (r === 6 && wId === 'storm') msg = '⛈️ Storm Impact (drags anchor & hull risk!)';
+        setTxt('gen-summary', '✨ Hazard Die [' + r + '] (' + (DATA[wid] ? DATA[wid].name : wid) + ', ' + wId + '): ' + msg);
+      });
+
+      document.getElementById('btn-gen-clear').addEventListener('click', function () {
+        ['gen-water-weather', 'gen-warden-rule', 'gen-q1', 'gen-q2', 'gen-night-mod'].forEach(function (id) { setTxt(id, ''); });
+        setTxt('gen-summary', 'Log cleared — ready for blank A4 printing or a fresh dice roll.');
+      });
+    })();
+  </script>
+</body>
+</html>

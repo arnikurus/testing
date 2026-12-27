@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valo Įtempimas — Žvejo atmintinė (A4)</title>
+  <style>
+    :root {
+      --ink: #1a2428;
+      --muted: #4b5d63;
+      --line: #b8c8cd;
+      --line-strong: #54727d;
+      --accent: #145369;
+      --accent-soft: #e9f3f6;
+      --warm: #9a5b13;
+      --warm-soft: #fdf4e7;
+      --danger: #a62632;
+      --danger-soft: #fdecef;
+      --good: #1f6b47;
+      --good-soft: #eaf6ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 12px 32px;
+      background: #dce5e8;
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      font-size: 9pt;
+      line-height: 1.24;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #122933;
+      color: #edf6f9;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    .toolbar-info { font-size: 0.92rem; }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 7px 13px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-print { background: #2ec4b6; color: #062126; border-color: transparent; }
+    .btn-back { background: rgba(255, 255, 255, 0.1); color: #edf6f9; }
+    .sheet {
+      width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 5.5mm 7mm;
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(15, 30, 38, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .sheet-title-wrap h1 { margin: 0; font-size: 14.5pt; letter-spacing: 0.03em; color: var(--accent); text-transform: uppercase; }
+    .sheet-title-wrap p { margin: 1px 0 0; font-size: 8.6pt; color: var(--muted); }
+    .setup-badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .pill {
+      padding: 2px 7px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      font-size: 8.2pt;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .two-col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 7px; align-items: stretch; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4.5px 7px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 9.8pt;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+    th, td { border: 1px solid var(--line); padding: 2px 5px; text-align: left; vertical-align: top; }
+    th { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 8.2pt; }
+    .tc { text-align: center; white-space: nowrap; }
+    .note-box { margin-top: 4px; padding: 3.5px 6px; border-radius: 4px; background: var(--warm-soft); border-left: 3px solid var(--warm); font-size: 8.3pt; }
+    .bite-list { margin: 0; padding-left: 15px; font-size: 8.5pt; }
+    .bite-list li { margin-bottom: 3px; }
+    .bite-list li:last-child { margin-bottom: 0; }
+    .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .action-item { border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; background: #fafcfd; font-size: 8.3pt; }
+    .action-item strong { color: var(--accent); display: block; margin-bottom: 1px; font-size: 8.6pt; }
+    .end-round-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 5px; }
+    .outcome-pill { padding: 3.5px 6px; border-radius: 4px; font-size: 8.2pt; border: 1px solid var(--line); }
+    .outcome-danger { background: var(--danger-soft); border-color: #e4a3aa; color: var(--danger); }
+    .outcome-warn { background: var(--warm-soft); border-color: #e3c095; color: #7b460a; }
+    .outcome-good { background: var(--good-soft); border-color: #9dd0b4; color: var(--good); }
+    .tracker-card { border: 1.5px dashed var(--line-strong); border-radius: 6px; padding: 4.5px 7px; background: #fbfdfe; page-break-inside: avoid; break-inside: avoid; }
+    .tracker-card h2 { margin: 0 0 5px; font-size: 9.8pt; color: var(--accent); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+    .tracker-card h2 span { font-size: 8pt; font-weight: 500; color: var(--muted); text-transform: none; }
+    .tracker-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 8.5pt; }
+    .track-group { display: flex; align-items: center; gap: 4px; }
+    .box-cell { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 4px; border: 1.2px solid var(--line-strong); border-radius: 3px; background: #ffffff; font-weight: 700; font-size: 8.2pt; }
+    .box-cell.evening { background: #eef4f8; }
+    .scale-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4.5px; font-size: 8.4pt; }
+    .scale-label { width: 82px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .scale-cells { display: grid; flex: 1; gap: 3px; }
+    .scale-cells.dist { grid-template-columns: repeat(7, 1fr); }
+    .scale-cells.tens { grid-template-columns: repeat(11, 1fr); }
+    .scale-step { border: 1px solid var(--line-strong); border-radius: 4px; padding: 2.5px 2px; text-align: center; background: #ffffff; font-size: 7.8pt; line-height: 1.15; }
+    .scale-step strong { display: block; font-size: 8.8pt; }
+    .scale-step.step-good { background: var(--good-soft); border-color: #6ab58d; }
+    .scale-step.step-warn { background: var(--warm-soft); border-color: #d89b52; }
+    .scale-step.step-danger { background: var(--danger-soft); border-color: #d16872; color: var(--danger); }
+    .tracker-bottom { display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px; margin-top: 4px; }
+    .catch-notes { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; background: #ffffff; font-size: 8.2pt; }
+    .catch-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 3px; }
+    .catch-line { border-bottom: 1px dotted var(--line-strong); height: 12px; font-size: 7.8pt; color: var(--muted); }
+    .ranks-box { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; background: var(--accent-soft); font-size: 8pt; }
+    .ranks-box strong { color: var(--accent); }
+    .ranks-list { margin: 2px 0 0; padding-left: 14px; }
+    .page-break { margin-top: 16px; }
+    @page { size: A4 portrait; margin: 6mm 7mm; }
+    @media print {
+      body { margin: 0; padding: 0; background: #ffffff; font-size: 8.2pt; line-height: 1.18; }
+      .no-print { display: none !important; }
+      .sheet { width: 100%; margin: 0; padding: 0; border-radius: 0; box-shadow: none; gap: 3.5px; }
+      .card, .tracker-card { padding: 3.5px 6px; }
+      .card h2, .tracker-card h2 { margin-bottom: 3px; font-size: 9pt; }
+      table { font-size: 8pt; }
+      th, td { padding: 1.5px 4px; }
+      .bite-list, .action-item, .outcome-pill, .note-box { font-size: 7.8pt; }
+      .page-break { page-break-before: always; break-before: page; margin-top: 0 !important; }
+      .species-table { font-size: 7.2pt; }
+      .species-table th, .species-table td { padding: 1.2px 3px; line-height: 1.12; }
+      #pnp-sheet-3, #pnp-sheet-4 { gap: 3px; }
+      #pnp-sheet-3 .card, #pnp-sheet-4 .card, #pnp-sheet-4 .tracker-card { padding: 3px 5.5px; }
+      #pnp-sheet-3 .card h2, #pnp-sheet-4 .card h2, #pnp-sheet-4 .tracker-card h2 { margin-bottom: 2px; font-size: 8.6pt; }
+    }
+    .sheet-compact { gap: 3.5px; }
+    .atlas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .species-table { font-size: 7.7pt; }
+    .species-table th, .species-table td { padding: 1.5px 3.5px; line-height: 1.15; }
+    .dice-gen-panel { margin-bottom: 4px; padding: 6px 9px; border-radius: 6px; background: #eef6f9; border: 1.5px solid var(--accent); font-size: 8.3pt; }
+    .dice-gen-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .gen-select { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 4px; font: inherit; background: #fff; }
+    .gen-btn { padding: 4px 10px; border: none; border-radius: 5px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .gen-btn.alt { background: var(--warm); }
+    .gen-btn.ghost { background: #dce5e8; color: var(--ink); }
+    .gen-out { padding: 4px 7px; border-radius: 4px; background: #fff; border: 1px dashed var(--line-strong); font-size: 8.1pt; }
+    .gen-val { font-weight: 700; color: var(--accent); }
+    @media screen and (max-width: 820px) {
+      .sheet { width: 100%; padding: 12px; }
+      .two-col, .atlas-grid, .actions-grid, .end-round-strip, .tracker-bottom { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-info"><strong>🖨️ Spausdinama atmintinė (PnP)</strong> — paruošta 4 A4 lapams (pagrindas + kampanija + atlasas + užduotys/apsauga)</div>
+    <div class="toolbar-actions">
+      <a class="btn btn-back" href="reference-card.html">RU</a>
+      <a class="btn btn-back" href="reference-card-en.html">EN</a>
+      <a class="btn btn-print" href="reference-card-lt.html">LT</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨️ Spausdinti (A4)</button>
+      <a class="btn btn-back" href="index.html?lang=lt">🎣 Atidaryti žaidimą</a>
+    </div>
+  </div>
+
+  <main class="sheet" id="pnp-sheet">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🎣 Valo Įtempimas — Žvejo atmintinė (v6.2)</h1>
+        <p>Stalo žūklė (1–4 žaid. • 2v/8v • Lengvas/Vid./Sunkus/Super: Naktis 🌕/🌑 + 🔦 + 🚨 Apsauga)</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🎲 6×d6 (3 šviesūs + 3 tamsūs)</span>
+        <span class="pill">⏱️ 8 valandos</span>
+        <span class="pill">🪝 3 sistemėlės</span>
+        <span class="pill">🌾 3 jaukai</span>
+        <span class="pill">🧵 Valas: maks. 10</span>
+      </div>
+    </header>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>1. Vietos pasirinkimas ir metimas</h2>
+        <table>
+          <thead><tr><th>Vandens zona</th><th class="tc">Atst.</th><th class="tc">Vanduo</th><th>Ypatybė</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Nendrės</strong> (Sekluma)</td><td class="tc"><strong>2</strong></td><td class="tc"><strong>1d6</strong></td><td>Saugu, be didelių trofėjų</td></tr>
+            <tr><td><strong>Skardis</strong> (Vid. gylis)</td><td class="tc"><strong>3</strong></td><td class="tc"><strong>2d6</strong></td><td>Dydžio ir rizikos balansas</td></tr>
+            <tr><td><strong>Duburys</strong> (Kelmynas)</td><td class="tc"><strong>4</strong></td><td class="tc"><strong>3d6</strong></td><td>Stambūs plėšrūnai; <strong>1-1-1</strong> užkliūtis (−1 sistemėlė)</td></tr>
+          </tbody>
+        </table>
+        <div class="note-box"><strong>Jaukas (1 p.):</strong> +1 Vandens kaul., pašalink 1. &nbsp;|&nbsp; <strong>🏞️ Ež.:</strong> Nendrės · Skardis · Duburys &nbsp;|&nbsp; <strong>🌊 Upė:</strong> Užutėkis · Rėva · Farvateris <em>(Atst.3+ be Vyniojimo: +1 Įtemp.)</em><br><strong>❄️ Ledas:</strong> Poledinės nendrės · Sterkų kera · Žiemojimo duobė <em>(be valties, −1 Valas, eketė ≥5: +1)</em> &nbsp;|&nbsp; <strong>⚓ Jūra:</strong> Mūša (Pirsas) · Akmeninis rifas · Jūros skardis <em>(potvyniai, rifo 6: dilimas)</em></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Kibimas ir pakirtimas</h2>
+        <ul class="bite-list">
+          <li><strong>Visi Vandens kauliukai = 1:</strong> tuščias pravedimas, ėjimas baigtas. <em>(Duburyje ant <strong>1-1-1</strong> — užkliūtis, −1 sistemėlė!)</em></li>
+          <li><strong>Nėra nė vieno 1:</strong> tvirtas smūgis! Žuvis iškart ant kabliuko — sudėk Vandens kauliukus.</li>
+          <li><strong>Yra ir 1, ir 2–6:</strong> plūdė virpa, pasirink vieną:
+            <br>• <strong>Kirsti dabar:</strong> mesk <code>1d6</code>. Iškritus <strong>4–6</strong> — pakirtai su dabartine suma; <strong>1–3</strong> — tuščia.
+            <br>• <strong>Leisti praryti:</strong> permesk visus <code>1</code>. Jei ant <strong>kiekvieno</strong> iškrito <strong>3–6</strong> — pakirtai! Jei bent vienas <code>1–2</code> — pabėgo.
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>3. Kas ant kabliuko? <span>Po 2 rūšis kiekviename intervale! Rūšis lieka paslėpta, kol nesuveikia jos savybė, nepagausite arba nepamatysite Kamera</span></h2>
+      <table>
+        <thead><tr><th class="tc">Suma</th><th class="tc">Jėga</th><th>🏞️ Ežeras (pora, tšk. ir savybė)</th><th>🌊 Upė (pora, tšk. ir savybė)</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>2–5</strong></td><td class="tc">1d6</td><td><strong>Kuoja</strong> (1, nėra) / <strong>Raudė</strong> (2, +1 kitai seklumai)</td><td><strong>Gružlys</strong> (1, +2 kitam Farvateriui) / <strong>Strepetys</strong> (2, nėra)</td></tr>
+          <tr><td class="tc"><strong>6–8</strong></td><td class="tc">2d6</td><td><strong>Ešerys</strong> (3, nėra) / <strong>Karasas</strong> (4, ant 6: Vyn. +1 Įt.)</td><td><strong>Šapalas</strong> (5, 1d6 nuo 3 raundo) / <strong>Skersnukis</strong> (4, ant 6: Vyn. +1 Įt.)</td></tr>
+          <tr><td class="tc"><strong>9–11</strong></td><td class="tc">2d6</td><td><strong>Karšis</strong> (6, Atst. 1 → 1d6) / <strong>Lynas</strong> (7, atv. 5–6: +1 Įt.)</td><td><strong>Kiršlys</strong> (8, Įtemp. ≥ 8 → pabėga!) / <strong>Vėgėlė</strong> (7, Vyn. 4+)</td></tr>
+          <tr><td class="tc"><strong>12–15</strong></td><td class="tc">3d6</td><td><strong>Lydeka</strong> (11, dublis: be Frikc.) / <strong>Amūras</strong> (13, Atst. 1 → 3d6)</td><td><strong>Starkis</strong> (10, startas Įt. 2) / <strong>Salatis</strong> (12, Įt. 2; dublis: Atst. +1)</td></tr>
+          <tr><td class="tc"><strong>16–18</strong></td><td class="tc">3d6</td><td><strong>Karpis</strong> (15, 6 muša 7) / <strong>Šamas</strong> (20, Vyn. 4+)</td><td><strong>Ūsorius</strong> (16, Atst. 3+ min 2d6) / <strong>Taimenis</strong> (22, atv. 6: Atst. +1)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Traukimas <span>Kiekvieną raundą: Žuvis meta Jėgą, tu meti 3d6 ir paskirstai visus 3 kauliukus</span></h2>
+      <div class="actions-grid">
+        <div class="action-item"><strong>🎣 Meškerykotis (prieš Žuvies kauliuką)</strong>Tavo ≥ Žuvies → <strong>+0 Įtempimo</strong>.<br><strong>Tikslus perėmimas (Tavo = Žuvies)</strong> → žuviai <strong>−1d6 Jėgos</strong> (min. 1d6; jei jau 1d6, −1 Įtempimo).<br>Tavo &lt; Žuvies → Įtempimas <strong>+(Žuvis − Tavo)</strong>. <em>Neuždengtas kauliukas muša visa verte!</em></div>
+        <div class="action-item"><strong>⚙️ Vyniojimas (kauliukas 3+, Šamui 4+)</strong>Atstumas <strong>−1</strong>, Įtempimas <strong>+1</strong>.<br>Panaudojus <strong>6</strong> — idealus vyniojimas: Atstumas <strong>−1</strong>, Įtempimas <strong>+0</strong>!</div>
+        <div class="action-item"><strong>🔄 Frikcionas (bet kuris kauliukas)</strong>Atstumas <strong>+1</strong>, Įtempimas <strong>−2</strong> (min. 0) ir visiškai <strong>numuša 1 Žuvies kauliuką</strong>.</div>
+        <div class="action-item"><strong>🧤 Švelni kontrolė (bet kuris kauliukas)</strong>Sumažina Įtempimą <strong>−1</strong> (min. iki 0).</div>
+      </div>
+      <div class="end-round-strip">
+        <div class="outcome-pill outcome-danger"><strong>Įtempimas ≥ 10:</strong> 💥 Valas trūko! Pabėgo, <strong>−1 sistemėlė</strong></div>
+        <div class="outcome-pill outcome-warn"><strong>Atstumas ≥ 6:</strong> 🌿 Pabėgo į kelmus (sistemėlė sveika)</div>
+        <div class="outcome-pill outcome-good"><strong>Atstumas ≤ 0 (Įtemp. &lt; 10):</strong> 🧺 Graibšte! Užrašyk taškus</div>
+      </div>
+    </section>
+
+    <section class="tracker-card">
+      <h2>5. Lauko žymeklis <span>Žymėk pieštuku arba stumdyk žetonus/sąvaržėles skalėmis</span></h2>
+      <div class="tracker-top-row">
+        <div class="track-group"><strong>Valandos:</strong><span class="box-cell">1</span><span class="box-cell">2</span><span class="box-cell">3</span><span class="box-cell">4</span><span>|</span><span class="box-cell evening">5</span><span class="box-cell evening">6</span><span class="box-cell evening">7</span><span class="box-cell evening">8</span></div>
+        <div class="track-group"><strong>Sistemėlės:</strong><span class="box-cell"></span><span class="box-cell"></span><span class="box-cell"></span></div>
+        <div class="track-group"><strong>Jaukas:</strong><span class="box-cell"></span><span class="box-cell"></span><span class="box-cell"></span></div>
+      </div>
+      <div class="scale-row"><div class="scale-label">Atstumas:</div><div class="scale-cells dist"><div class="scale-step step-good"><strong>0</strong>Graibštas</div><div class="scale-step"><strong>1</strong>Karšis 1d6</div><div class="scale-step"><strong>2</strong>Nendrės</div><div class="scale-step"><strong>3</strong>Skardis</div><div class="scale-step"><strong>4</strong>Duburys</div><div class="scale-step"><strong>5</strong>Kraštas</div><div class="scale-step step-warn"><strong>6</strong>Pabėgo!</div></div></div>
+      <div class="scale-row"><div class="scale-label">Įtempimas:</div><div class="scale-cells tens"><div class="scale-step"><strong>0</strong>Startas</div><div class="scale-step"><strong>1</strong>—</div><div class="scale-step"><strong>2</strong>Starkis</div><div class="scale-step"><strong>3</strong>—</div><div class="scale-step"><strong>4</strong>—</div><div class="scale-step"><strong>5</strong>—</div><div class="scale-step"><strong>6</strong>—</div><div class="scale-step step-warn"><strong>7</strong>Zvimbia</div><div class="scale-step step-warn"><strong>8</strong>Rizika</div><div class="scale-step step-warn"><strong>9</strong>Riba</div><div class="scale-step step-danger"><strong>10</strong>TRŪKO</div></div></div>
+      <div class="tracker-bottom">
+        <div class="catch-notes"><strong>Sietelis (žuvis ir taškai):</strong> &nbsp; Viso: _________ tšk.<div class="catch-lines"><div class="catch-line">1.</div><div class="catch-line">5.</div><div class="catch-line">2.</div><div class="catch-line">6.</div><div class="catch-line">3.</div><div class="catch-line">7.</div><div class="catch-line">4.</div><div class="catch-line">8.</div></div></div>
+        <div class="ranks-box"><strong>Solo klasės / Lygiosios:</strong><ul class="ranks-list"><li><strong>&lt; 15:</strong> Žuvienei užteko</li><li><strong>15–29:</strong> Patyręs žvejys</li><li><strong>30–44:</strong> Ežero siaubas</li><li><strong>45+:</strong> Duburio legenda</li></ul><div style="margin-top:2px;color:#4b5d63;">Komandoje esant lygybei laimi didžiausias trofėjus.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="sheet page-break" id="pnp-sheet-2">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🏕️ Valo Įtempimas — Žūklės sezonas (2 lapas · v6.2)</h1>
+        <p>Daugiadienė kampanija (4+ d.), pagal telkinį pritaikyti orai ir eigerio krautuvėlė</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🪙 Startas: 4 monetos</span>
+        <span class="pill">💰 1 tšk. = 1 moneta</span>
+        <span class="pill">🔁 Dienos min.: 2🪝 ir 2🌾</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Telkinio orai (1d6 1 val. ir permetimas 5 val.; pavadinimai keičiasi pagal telkinį)</h2>
+      <table>
+        <thead><tr><th class="tc">d6</th><th>Oras (Ežeras / Upė / Ledas / Jūra)</th><th>Poveikis zonoms (1 zona · 2 zona · 3 zona)</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1</strong></td><td>☀️ Štilis / Šaltuka ir saulė / Jūros štilis</td><td><strong>1 zonoje</strong> +1 prie Vandens sumos; <strong>2 ir 3 zonoje</strong> kirtimo riba <strong>5–6</strong> (+1)</td></tr>
+          <tr><td class="tc"><strong>2</strong></td><td>🌤️ Raibulys / Lengvas šaltis / Jūros brizas</td><td>Jokių nuobaudų ar priedų — standartinės sąlygos</td></tr>
+          <tr><td class="tc"><strong>3</strong></td><td>🌫️ Rūkas / Šerkšno migla / Pakrantės rūkas</td><td>Artimesnis metimas: <strong>2 zona</strong> nuo <strong>2</strong>, <strong>3 zona</strong> nuo <strong>3</strong>; kirtimo riba <strong>5–6</strong> (+1)</td></tr>
+          <tr><td class="tc"><strong>4</strong></td><td>💨 Vėjas / Pustymas / Bangų mūša</td><td><strong>2 zonoje</strong> +1 prie sumos; <strong>1</strong> «Švelnioje kontrolėje» duoda 0</td></tr>
+          <tr><td class="tc"><strong>5</strong></td><td>🌧️ Lietus / 🌨️ Atlydys / Jūros škvalas</td><td>Pasirinkus «Leisti praryti», permesti vienetai sėkmingi jau ant <strong>2–6</strong></td></tr>
+          <tr><td class="tc"><strong>6</strong></td><td>⛈️ Audra / 🌬️ Pūga / Audra įlankoje</td><td><strong>2 ir 3 zonoje</strong> +2 prie sumos, bet kova prasideda su <strong>+1 Įtempimo</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. Eigerio krautuvėlė — Nuolatinė įranga (po 1 vietą + pasyvūs daiktai dėžutėje)</h2>
+      <table>
+        <thead><tr><th>Vieta</th><th>Prekė</th><th class="tc">Kaina</th><th>Savybė</th></tr></thead>
+        <tbody>
+          <tr><td>Meškerykotis</td><td><strong>Ultralight / Fyderis</strong></td><td class="tc">5–7 🪙</td><td>Ultralight: 1d6 ×2 (valas 8); Fyderis: 1× «Tavo=Žuvies+1» Perėmimas</td></tr>
+          <tr><td>Meškerykotis</td><td><strong>Džiginis spiningas</strong></td><td class="tc">6 🪙</td><td>1 kartą per raundą galima permesti 1 laisvą Žvejo kauliuką</td></tr>
+          <tr><td>Kotai</td><td><strong>Žieminė (6🪙) / Serfo (8🪙)</strong></td><td class="tc">6–8🪙</td><td>Žiem.: +1 valui ir be eketės smūgių; Serfo: +1 valui, Rifas/Skardis −1 Atst.</td></tr>
+          <tr><td>Ritė</td><td><strong>Baitruneris / Galinga</strong></td><td class="tc">6–7 🪙</td><td>Baitruneris: Frikc. <strong>−3</strong>; Galinga: Šamas 3+, 5–6 vynioja +0 Įtemp.</td></tr>
+          <tr><td>Ritė</td><td><strong>Greitaeigė / Multipl.</strong></td><td class="tc">6–8 🪙</td><td>Greit.: 6 → −2 Atst. (+1 Įt.); Multipl.: naikina srovę, 5–6 +0 Įtemp.</td></tr>
+          <tr><td>Valas</td><td><strong>Pintas / Šoklyderis</strong></td><td class="tc">6 🪙</td><td>Pintas: +2 riba (12), 1→0; Šoklyd.: +1 riba, saugo ant Rifo ir eketės</td></tr>
+          <tr><td>Valas</td><td><strong>Fluorokarbonas / Titanas</strong></td><td class="tc">4–5 🪙</td><td>Fluor.: −1 kirtimui ir Rifui; Titanas: «Žvakė» atvira, Rifo apsauga</td></tr>
+          <tr><td>Dėžutė</td><td><strong>Graibštas / Ledo kablys</strong></td><td class="tc">6 🪙</td><td>Graibštas: 1d6 Atst. ≤1; Kablys: ant Ledo/Jūros ≤2d6 esant Atst. ≤1</td></tr>
+          <tr><td>Dėžutė</td><td><strong>Echolotas / Kamera</strong></td><td class="tc">5–7 🪙</td><td>Echolotas: vakaras + Jaukas +1; Kamera: 4/4 (atpažįsta kimbant, 1 🪙)</td></tr>
+          <tr><td>Apsauga</td><td><strong>Akiniai/Paraš./Samt./Bridsai/Tinkl./Piršt.</strong></td><td class="tc">4–6 🪙</td><td>Akiniai: be blyksnio; Paraš.: 3 žingsn.; Samt.: ledas; Bridsai: krant.−1; Tinkl.: uodai; Piršt.: 6r.</td></tr>
+          <tr><td>Valtys</td><td><strong>PVC (10) / Medinė (15) / Alium. (22)</strong></td><td class="tc">10–22</td><td>Tvirtumas 1 / 2 / 3 (3/4/5 rem.); Medinė stabili ežere; Alium. ½ rifo/kelmo rizikos</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>3. Masalai ir atsargos</h2>
+        <table>
+          <thead><tr><th>Prekė</th><th class="tc">Kaina</th><th>Poveikis</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Musės lervos</strong> (×2)</td><td class="tc">2 🪙</td><td>Automatiškai permeta vieną 1 Nendrėse/Skardyje</td></tr>
+            <tr><td><strong>Boiliai</strong> (×2)</td><td class="tc">3 🪙</td><td>Suma &lt;7 tuščia; 7+ prideda +3 prie sumos</td></tr>
+            <tr><td><strong>Vobleris</strong> (∞)</td><td class="tc">5 🪙</td><td>+2 prie sumos Skardyje/Duburyje; dingsta trūkus valui</td></tr>
+            <tr><td><strong>Kvokas šamui</strong> (×1)</td><td class="tc">4 🪙</td><td>Duburyje mažiausią Vandens kauliuką paverčia 6</td></tr>
+            <tr><td><strong>Balansyras / Pilkeris</strong> (×2)</td><td class="tc">4–5 🪙</td><td>Ledas +2 (1→permet.) / Jūra +2 (1–2→4)</td></tr>
+            <tr><td><strong>Trūkliai / Krilis</strong> (×2)</td><td class="tc">3 🪙</td><td>Jaukas: Ledas +2 &amp; kirt. −1 / Jūra +2 &amp; 1→3</td></tr>
+            <tr><td><strong>Atkabiklis / Baterijos</strong></td><td class="tc">2–3 🪙</td><td>Gelbsti sistem. (3🪙) / Kamera 4/4 (2🪙)</td></tr>
+            <tr><td><strong>Lopai / Draudimas</strong></td><td class="tc">2–4 🪙</td><td>3/3 lopai (2🪙) / Draudimas 2 d. iki 12🪙 (4🪙)</td></tr>
+            <tr><td><strong>Nuoma / Sistemėlė</strong></td><td class="tc">2 🪙</td><td>Valtis 1 d. (baigiasi vakare) / +1 sistem. (iki 5)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>4. Eigerio užduotys (1 telkinio + 1 bendra • žr. 4 lapą)</h2>
+        <ul class="bite-list">
+          <li><strong>🏞️ Ežeras / 🌊 Upė (+3/+4 🪙):</strong> Nendrės/Užutėkis (+3), Skardis/Rėva (+3), Duburys/Farvateris (+4).</li>
+          <li><strong>❄️ Ledas / ⚓ Jūra (+3/+4 🪙):</strong> Poled. nendrės/Bangų mūša (+3), Starkinė kalvelė/Akmeninis rifas (+3), Žiemavietės duobė/Jūros skardis (+4).</li>
+          <li><strong>🌍 Dvigubas laimikis (+3 🪙):</strong> pagauti ≥ 2 žuvis per dieną.</li>
+          <li><strong>🌍 Tausojantis meistras (+3 🪙):</strong> 0 trūkimų ir ≥ 1 žuvis.</li>
+          <li><strong>🌍 Sunkus sietelis / rogės (+4 🪙):</strong> surinkti ≥ 12 taškų per dieną.</li>
+          <li><strong>🌍 Šaltakraujiškas kirtimas (+3 🪙):</strong> ≥ 1 Tikslus perėmimas (40 rūšių — 3 lape).</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="tracker-card">
+      <h2>5. Kampanijos lapas <span>Žymėk sezono dienas, monetas ir įsigytą įrangą</span></h2>
+      <div class="tracker-top-row">
+        <div class="track-group"><strong>Sezono dienos:</strong><span class="box-cell">1</span><span class="box-cell">2</span><span class="box-cell">3</span><span class="box-cell">4</span><span>+ papild.:</span><span class="box-cell">5</span><span class="box-cell">6</span></div>
+        <div><strong>Monetos:</strong> __________ 🪙</div>
+        <div><strong>Atkabikliai:</strong> ☐ ☐ ☐</div>
+      </div>
+      <div class="catch-lines">
+        <div class="catch-line">Meškerykotis:</div><div class="catch-line">Dėžutė (Graibštas / Echolotas):</div>
+        <div class="catch-line">Ritė:</div><div class="catch-line">Masalai:</div>
+        <div class="catch-line">Valas / pavadėlis:</div><div class="catch-line">Dienų taškai:</div>
+      </div>
+    </section>
+  </section>
+
+  <section class="sheet sheet-compact page-break" id="pnp-sheet-3">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🗺️ Valo Įtempimas — Telkinių zonos ir žuvys (3 lapas · v6.2)</h1>
+        <p>Visų 4 vandens telkinių, 12 zonų ir visų 40 žuvų rūšių atlasas su taškais bei savybėmis</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🎲 Nežinoma 1d6: 1–3 Rūšis A / 4–6 Rūšis B</span>
+        <span class="pill">🐟 40 rūšių (po 10 telkinyje)</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. Telkinių zonos ir ypatingos taisyklės</h2>
+      <table class="species-table">
+        <thead><tr><th>Telkinys</th><th>1 zona (Atst. 2, 1d6)</th><th>2 zona (Atst. 3, 2d6)</th><th>3 zona (Atst. 4, 3d6, 1-1-1 užkl.)</th><th>Ypatingos telkinio taisyklės</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🏞️ Miško ežeras</strong></td><td>Nendrės <em>(Sekluma)</em></td><td>Skardis <em>(Vid. gylis)</em></td><td>Duburys <em>(Kelmynas)</em></td><td>Valtis (2/3 z. −1 Atst., Inkaras / pakelti −3 Įt.). Be inkaro nuneša į nendres (4+ irklai).</td></tr>
+          <tr><td><strong>🌊 Srauni upė</strong></td><td>Užutėkis <em>(Rami)</em></td><td>Rėva <em>(Srovė)</em></td><td>Farvateris <em>(Vaga)</em></td><td>2/3 z. Atst. 3+ be Vyn.: <strong>+1 Įt.</strong>; dreifas +1 Vand., gali užnešti į nendres (4+ irklai).</td></tr>
+          <tr><td><strong>❄️ Žiemos ledas</strong></td><td>Poledinės nendrės</td><td>Starkinė kalvelė</td><td>Žiemavietės duobė</td><td><strong>Be valties!</strong> Plonas valas (<strong>−1 maks. valui</strong>); Atst. 1 (Jėga ≥ 2) neužd. ≥5 į eketę: <strong>+1 Įtemp.</strong></td></tr>
+          <tr><td><strong>⚓ Jūros įlanka</strong></td><td>Bangų mūša (Molas)</td><td>Akmeninis rifas</td><td>Jūros skardis</td><td><strong>Potvynis/Atoslūgis</strong> (+1 Mūša/Skardis). Ant Rifo 6 trina valą; dreifas be inkaro → pramuša korpusą!</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="atlas-grid">
+      <section class="card">
+        <h2>🏞️ Miško ežeras (10 rūšių)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Suma (Jėga)</th><th>Rūšis A (1–3) · Tšk. · Savybė</th><th>Rūšis B (4–6) · Tšk. · Savybė</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Kuoja</strong> (1) — be savybių</td><td><strong>Raudė</strong> (2) — +1 kitam 1 z. metimui</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Ešerys</strong> (3) — be savybių</td><td><strong>Karasas</strong> (4) — ant 6 Vynioj. +1 Įtemp.</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Karšis</strong> (6) — Atst. 1 krenta iki 1d6</td><td><strong>Lynas</strong> (7) — neužd. 5–6 → +1 Įtemp.</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Lydeka</strong> (11) — dublis užrakina Frikc.</td><td><strong>Baltasis amūras</strong> (13) — Atst. 1 (&lt;3) → 3d6</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Karpis</strong> (15) — kiekvienas 6 muša 7</td><td><strong>Šamas</strong> (20) — Vyniojimas tik 4+</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>🌊 Srauni upė (10 rūšių)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Suma (Jėga)</th><th>Rūšis A (1–3) · Tšk. · Savybė</th><th>Rūšis B (4–6) · Tšk. · Savybė</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Gružlys</strong> (1) — +2 kitam Farvateriui</td><td><strong>Strepetys</strong> (2) — be savybių</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Šapalas</strong> (5) — nuo 3 raundo 1d6</td><td><strong>Skersnukis</strong> (4) — ant 6 Vyn. +1 Įtemp.</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Kiršlys</strong> (8) — esant Įtemp. ≥8 trūksta!</td><td><strong>Vėgėlė</strong> (7) — Vyniojimas tik 4+</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Starkis</strong> (10) — startas su 2 Įtemp.</td><td><strong>Salatis</strong> (12) — 2 Įtemp.; dublis +1 Atst.</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Ūsorius</strong> (16) — Atst. 3+ min 2d6 (−1)</td><td><strong>Taimenis</strong> (22) — neužd. 6 → +1 Atst.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>❄️ Žiemos ledas (10 rūšių)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Suma (Jėga)</th><th>Rūšis A (1–3) · Tšk. · Savybė</th><th>Rūšis B (4–6) · Tšk. · Savybė</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Pūgžlys</strong> (2) — +2 kitai Žiemavietei</td><td><strong>Stinta</strong> (3) — +1 kitam 1 z. metimui</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Žiem. ešerys</strong> (4) — nuo 3 raundo 1d6</td><td><strong>Seliava</strong> (5) — esant Įtemp. ≥8 ištrūksta!</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Sykas</strong> (8) — dublis Atst. 1 → +1 Atst.</td><td><strong>Poled. karšis</strong> (8) — Atst. 1 → 1d6</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Upėtakis</strong> (12) — dublis užrakina Frikc.</td><td><strong>Poled. starkis</strong> (13) — startas 2 Įtemp.</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Gelmės lydeka</strong> (18) — kiekvienas 6 → 7</td><td><strong>Trof. vėgėlė</strong> (20) — Vyniojimas tik 4+</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>⚓ Jūros įlanka (10 rūšių)</h2>
+        <table class="species-table">
+          <thead><tr><th class="tc">Suma (Jėga)</th><th>Rūšis A (1–3) · Tšk. · Savybė</th><th>Rūšis B (4–6) · Tšk. · Savybė</th></tr></thead>
+          <tbody>
+            <tr><td class="tc"><strong>2–5</strong> (1d6)</td><td><strong>Jūrų grundalas</strong> (2) — +2 kitam Skardžiui</td><td><strong>Stauridė</strong> (3) — +1 kitai Mūšai</td></tr>
+            <tr><td class="tc"><strong>6–8</strong> (2d6)</td><td><strong>Skumbrė</strong> (5) — nuo 3 raundo 1d6</td><td><strong>Vėjažuvė</strong> (5) — dublis užrakina Frikc.</td></tr>
+            <tr><td class="tc"><strong>9–11</strong> (2d6)</td><td><strong>Plekšnė</strong> (8) — Vyniojimas tik 4+</td><td><strong>Vilkešeris</strong> (9) — neužd. 5–6 → +1 Įtemp.</td></tr>
+            <tr><td class="tc"><strong>12–15</strong> (3d6)</td><td><strong>Menkė</strong> (13) — Atst. 1 → 1d6</td><td><strong>Saida</strong> (14) — 2 Įtemp.; dublis +1 Atst.</td></tr>
+            <tr><td class="tc"><strong>16–18</strong> (3d6)</td><td><strong>Paltusas</strong> (20) — Atst. 3+ min 2d6</td><td><strong>Mėlynasis tunas</strong> (22) — neužd. 6 → +1 Atst.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div class="note-box">
+      <strong>Stalo taisyklė:</strong> užkibus nežinomai žuviai mesk <strong>1d6</strong> (1–3 Rūšis A, 4–6 Rūšis B) paslėptai, kol suveiks savybė, ją parodys Kamera (4/4) arba ištrauksite. <strong>Sunkus/Super</strong> režimuose 3 zonoje traukiant 1d6 žuvį ir išmetus <code>1+1</code> puola plėšrūnas (Lydeka / Taimenis / Gelmės lydeka / Tunas), o mažoji žuvis pridedama papildomai!
+    </div>
+  </section>
+
+  <section class="sheet sheet-compact page-break" id="pnp-sheet-4">
+    <header class="sheet-header">
+      <div class="sheet-title-wrap">
+        <h1>🚨 Valo Įtempimas — Eigerio užduotys ir Apsauga (4 lapas · v6.2)</h1>
+        <p>Užduočių, draudžiamų rūšių, reidų ir nakties modifikatorių generavimas 1d6 kauliukais</p>
+      </div>
+      <div class="setup-badges">
+        <span class="pill">🎲 1d6 metimas = lentelė</span>
+        <span class="pill">🚨 Limitas: 3 (8v) / 1 (2v)</span>
+      </div>
+    </header>
+
+    <div class="dice-gen-panel no-print">
+      <div class="dice-gen-controls">
+        <strong>🎲 Greitas dienos generatorius:</strong>
+        <select id="gen-water" class="gen-select">
+          <option value="lake">🏞️ Miško ežeras</option>
+          <option value="river">🌊 Srauni upė</option>
+          <option value="ice">❄️ Žiemos ledas</option>
+          <option value="sea">⚓ Jūros įlanka</option>
+        </select>
+        <select id="gen-trip" class="gen-select">
+          <option value="8h">⏱️ 8 val. (limitas 3)</option>
+          <option value="2h">⚡ 2 val. (limitas 1)</option>
+        </select>
+        <select id="gen-weather" class="gen-select">
+          <option value="calm">☀️ Štilis</option>
+          <option value="breeze">🌤️ Brizas</option>
+          <option value="fog">🌫️ Rūkas</option>
+          <option value="wind">💨 Vėjas</option>
+          <option value="rain">🌧️ Lietus</option>
+          <option value="storm">⛈️ Audra</option>
+        </select>
+        <select id="gen-time" class="gen-select">
+          <option value="day">☀️ Diena</option>
+          <option value="dawn">🌅 Rytas / Vakaras</option>
+          <option value="moonlit">🌕 Mėnesiena</option>
+          <option value="moonless">🌑 Tamsa</option>
+        </select>
+        <button type="button" class="gen-btn" id="btn-gen-day">🎲 Generuoti dieną (kauliukai)</button>
+        <button type="button" class="gen-btn alt" id="btn-gen-raid">🚨 Reido metimas (1d6)</button>
+        <button type="button" class="gen-btn" id="btn-gen-hazard">✨ Stichijos kaul. (1d6)</button>
+        <button type="button" class="gen-btn ghost" id="btn-gen-clear">↺ Išvalyti blanką</button>
+      </div>
+      <div class="gen-out" id="gen-summary">Pasirinkite telkinį ir spauskite «Generuoti dieną», kad išmestumėte užduotis, orus ir Žvejybos apsaugos nurodymus.</div>
+    </div>
+
+    <section class="card">
+      <h2>1. Eigerio užduotys — mesk 2×1d6 (1-as kaul.: telkinys, 2-as: bendras meistriškumas)</h2>
+      <table class="species-table">
+        <thead><tr><th class="tc">1d6 (Telk.)</th><th>Atlygis</th><th>🏞️ Ežeras</th><th>🌊 Upė</th><th>❄️ Žiemos ledas</th><th>⚓ Jūros įlanka</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1–2</strong></td><td class="tc">+3 🪙</td><td><strong>Ežero tyla:</strong> Nendrės</td><td><strong>Upės užutėkis:</strong> Užutėkis</td><td><strong>Pirmoji eketė:</strong> Poled. nendrės</td><td><strong>Bangų medžiotojas:</strong> Mūša</td></tr>
+          <tr><td class="tc"><strong>3–4</strong></td><td class="tc">+3 🪙</td><td><strong>Ežero skardis:</strong> Skardis</td><td><strong>Upės rėva:</strong> Rėva</td><td><strong>Kalvelės žinovas:</strong> Kalvelė</td><td><strong>Rifo užkariautojas:</strong> Rifas</td></tr>
+          <tr><td class="tc"><strong>5–6</strong></td><td class="tc">+4 🪙</td><td><strong>Ežero gelmė:</strong> Duburys</td><td><strong>Farvaterio vald.:</strong> Farvateris</td><td><strong>Žiemavietės gelmė:</strong> Duobė</td><td><strong>Jūros trofėjus:</strong> Jūros skardis</td></tr>
+        </tbody>
+      </table>
+      <table class="species-table" style="margin-top:3px;">
+        <thead><tr><th class="tc">1d6 (Bendr.)</th><th>Atlygis</th><th>Bendra užduotis (pavadinimas pagal pasirinktą telkinį)</th><th>Įvykdymo sąlyga</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1–2</strong></td><td class="tc">+3 🪙</td><td><strong>Dviguba žuvienė</strong> (Ež.) / <strong>Upės dubletas</strong> / <strong>2 ekečių laim.</strong> / <strong>Jūrinis dubletas</strong></td><td>Pagauti bent <strong>2 žuvis</strong> per dieną</td></tr>
+          <tr><td class="tc"><strong>3</strong></td><td class="tc">+3 🪙</td><td><strong>Tausojantis meistras</strong> / <strong>Švarus praved.</strong> / <strong>Sveikas valas</strong> / <strong>Sveikas pavadėlis</strong></td><td><strong>0 trūkimų</strong> per dieną ir ≥ <strong>1 žuvis</strong></td></tr>
+          <tr><td class="tc"><strong>4</strong></td><td class="tc">+3 🪙</td><td><strong>Šaltakraujiškas kirtimas</strong> / <strong>Tikslus kirt.</strong> / <strong>Tikslus sargelis</strong> / <strong>Jūrinė ištvermė</strong></td><td>Atlikti bent <strong>1 Tikslų perėmimą</strong></td></tr>
+          <tr><td class="tc"><strong>5</strong></td><td class="tc">+4 🪙</td><td><strong>Sunkus sietelis</strong> / <strong>Sunkus vėrinys</strong> / <strong>Pilnos rogės</strong> / <strong>Pilna dėžė ant molo</strong></td><td>Surinkti bent <strong>12 laimikio taškų</strong></td></tr>
+          <tr><td class="tc"><strong>6</strong></td><td class="tc">+4 🪙</td><td><strong>Specialus eigerio užsakymas</strong> (arba pasirinkti iš 1–5)</td><td>Pagauti <strong>3d6 (12–18)</strong> trofėjų</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. Žvejybos apsaugos nurodymai — mesk 1d6 (saugoma rūšis ir dienos režimas)</h2>
+      <table class="species-table">
+        <thead><tr><th class="tc">1d6</th><th>🏞️ Ežeras</th><th>🌊 Upė</th><th>❄️ Ledas</th><th>⚓ Jūra</th><th>Apsaugos režimas</th></tr></thead>
+        <tbody>
+          <tr><td class="tc"><strong>1</strong></td><td>Lynas (7)</td><td>Kiršlys (8)</td><td>Sykas (8)</td><td>Vilkešeris (9)</td><td>Įprastas: limitas <strong>3</strong> (8v) / <strong>1</strong> (2v)</td></tr>
+          <tr><td class="tc"><strong>2</strong></td><td>Karšis (6)</td><td>Ūsorius (16)</td><td>Upėtakis (12)</td><td>Menkė (13)</td><td>Įprastas: limitas <strong>3</strong> (8v) / <strong>1</strong> (2v)</td></tr>
+          <tr><td class="tc"><strong>3</strong></td><td>Lydeka (11)</td><td>Vėgėlė (7)</td><td>Poled. starkis (13)</td><td>Paltusas (20)</td><td>Įprastas: limitas <strong>3</strong> (8v) / <strong>1</strong> (2v)</td></tr>
+          <tr><td class="tc"><strong>4</strong></td><td>Karpis (15)</td><td>Taimenis (22)</td><td>Trof. vėgėlė (20)</td><td>Mėlyn. tunas (22)</td><td>Įprastas: limitas <strong>3</strong> (8v) / <strong>1</strong> (2v)</td></tr>
+          <tr><td class="tc"><strong>5</strong></td><td colspan="4">Permesk <code>1–4</code> saugomai rūšiai nustatyti</td><td><strong>Griežtas limitas:</strong> sietelis tik <strong>2</strong> (2v — 1)</td></tr>
+          <tr><td class="tc"><strong>6</strong></td><td colspan="4">Permesk <code>1–4</code> saugomai rūšiai nustatyti</td><td><strong>Gamtosaugos premija:</strong> sąžiningam žvejui <strong>+4 tšk. / +3 🪙</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>3. Sprendimas dėl laimikio ir reidas (1d6)</h2>
+        <ul class="bite-list">
+          <li><strong>Dėti į sietelį:</strong> 100% tšk. Jei rūšis saugoma arba viršytas limitas → <strong>+1 Pažeidimas</strong> ir 1d6 reidas: užklumpa ant <strong>4–6</strong> (diena/🌕) arba <strong>5–6</strong> (🌑 be mėnulio).</li>
+          <li><strong>Paleisti:</strong> <strong>50%</strong> tšk. (į viršų); už saugomą rūšį — <strong>100% tšk. + 2 🪙</strong>.</li>
+          <li><strong>Dienos pabaiga:</strong> turint nenubaustų pažeidimų → reidas ant <strong>2–6</strong> (diena/🌕), <strong>4–6</strong> (🌑).</li>
+          <li><strong>Reido bauda:</strong> konfiskuojamos nelegalios žuvys ir <strong>−5 tšk. / −4 🪙</strong>.</li>
+          <li><strong>Sąžiningas žvejys:</strong> 0 pažeidimų ir ≥1 paleidimas → <strong>+3 tšk. / +2 🪙</strong> (+4/+3 ant 6).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Naktinė žūklė ir apsunkinimai (1d6)</h2>
+        <ul class="bite-list">
+          <li><strong>Mėnulio fazė (1d6):</strong> <strong>1–3 🌕 Mėnesiena</strong> (2 zona +2, 1 zona −1) • <strong>4–6 🌑 Be mėnulio</strong> (3-ias kauliukas aklas; <code>1-1-2</code> 3 zonoje užkliūva; su <strong>🔦 Žibintuvėliu 3/3</strong> matosi, bet Atst. 1 +1 Įtemp.).</li>
+          <li><strong>1d6 Apsunkinimas (Sunkus):</strong> <strong>1</strong> Nuovargis (−1 didž. kaul.) • <strong>2</strong> Barzda (1-1 blokuoja Vyn.) • <strong>3</strong> Spaudimas (−1/kart.) • <strong>4</strong> Plėšrūnas (<code>1+1</code> 3 z.) • <strong>5</strong> Valties dreifas (parinktis) • <strong>6</strong> Apsauga.</li>
+          <li><strong>1d6 Stichijos kauliukas (Super-sunkus · pagal sąlygas):</strong> <strong>1</strong> nendrės/ižas/uodai (Tinkl./Samt./Brids.) • <strong>2</strong> dreifas/pustymas/atspindys (Piršt./Akin.) • <strong>3</strong> gelmė/ledas/trauka (Paraš.) • <strong>4</strong> blyksnis/rūkas/lietus/tamsa • <strong>5</strong> drumstumas/apšalimas (Akin./Samt.) • <strong>6</strong> rifas/štormas.</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="tracker-card">
+      <h2>5. Eigerio ir Apsaugos dienoraštis <span>Pildyk pieštuku arba mygtukais viršuje</span></h2>
+      <div class="catch-lines">
+        <div class="catch-line">Telkinys / Orai (R/V): <span class="gen-val" id="gen-water-weather"></span></div>
+        <div class="catch-line">Saugoma rūšis / Limitas: <span class="gen-val" id="gen-warden-rule"></span></div>
+        <div class="catch-line">1 užduotis (Telkinys): <span class="gen-val" id="gen-q1"></span></div>
+        <div class="catch-line">2 užduotis (Meistriškumas): <span class="gen-val" id="gen-q2"></span></div>
+        <div class="catch-line">Mėnulis / Modifikatorius: <span class="gen-val" id="gen-night-mod"></span></div>
+        <div class="catch-line">Sietelis ☐ ☐ ☐ · Paleista: ___ · Pažeidimai: ___</div>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    (function () {
+      var DATA = {
+        lake: {
+          name: '🏞️ Miško ežeras',
+          q: ['Ežero tyla (Nendrės, +3 🪙)', 'Ežero skardis (Skardis, +3 🪙)', 'Ežero gelmė (Duburys, +4 🪙)'],
+          anyQ: ['Dviguba žuvienė (≥2 žuv., +3 🪙)', 'Tausojantis meistras (0 trūk., +3 🪙)', 'Šaltakraujiškas kirtimas (≥1 perėm., +3 🪙)', 'Sunkus sietelis (≥12 tšk., +4 🪙)', 'Specialus užsakymas (3d6 12–18, +4 🪙)'],
+          prot: ['Lynas (7)', 'Karšis (6)', 'Lydeka (11)', 'Karpis (15)'],
+          w: ['☀️ Ežero štilis', '🌤️ Raibulys', '🌫️ Ežero rūkas', '💨 Gūsingas vėjas', '🌧️ Šiltas lietus', '⛈️ Audra']
+        },
+        river: {
+          name: '🌊 Srauni upė',
+          q: ['Upės užutėkis (Užutėkis, +3 🪙)', 'Upės rėva (Rėva, +3 🪙)', 'Farvaterio vald. (Farvateris, +4 🪙)'],
+          anyQ: ['Upės dubletas (≥2 žuv., +3 🪙)', 'Švarus pravedimas (0 trūk., +3 🪙)', 'Tikslus kirtimas (≥1 perėm., +3 🪙)', 'Sunkus vėrinys (≥12 tšk., +4 🪙)', 'Specialus užsakymas (3d6 12–18, +4 🪙)'],
+          prot: ['Kiršlys (8)', 'Ūsorius (16)', 'Vėgėlė (7)', 'Taimenis (22)'],
+          w: ['☀️ Tyla užutėkyje', '🌤️ Upės vėjelis', '🌫️ Rūkas virš vagos', '💨 Priešpr. vėjas', '🌧️ Liūtis virš upės', '⛈️ Upės škvalas']
+        },
+        ice: {
+          name: '❄️ Žiemos ledas',
+          q: ['Pirmoji eketė (Poled. nendrės, +3 🪙)', 'Kalvelės žinovas (Kalvelė, +3 🪙)', 'Žiemavietės gelmė (Duobė, +4 🪙)'],
+          anyQ: ['Dviejų ekečių laimikis (≥2 žuv., +3 🪙)', 'Sveikas valas (0 trūk., +3 🪙)', 'Tikslus sargelis (≥1 perėm., +3 🪙)', 'Pilnos rogės (≥12 tšk., +4 🪙)', 'Specialus užsakymas (3d6 12–18, +4 🪙)'],
+          prot: ['Sykas (8)', 'Upėtakis (12)', 'Poledinis starkis (13)', 'Trofėjinė vėgėlė (20)'],
+          w: ['☀️ Šaltuka ir saulė', '🌤️ Lengvas šaltis', '🌫️ Šerkšno migla', '💨 Pustymas', '🌨️ Atlydys', '🌬️ Pūga']
+        },
+        sea: {
+          name: '⚓ Jūros įlanka',
+          q: ['Bangų medžiotojas (Mūša, +3 🪙)', 'Rifo užkariautojas (Rifas, +3 🪙)', 'Jūros trofėjus (Jūros skardis, +4 🪙)'],
+          anyQ: ['Jūrinis dubletas (≥2 žuv., +3 🪙)', 'Sveikas pavadėlis (0 trūk., +3 🪙)', 'Jūrinė ištvermė (≥1 perėm., +3 🪙)', 'Pilna dėžė ant molo (≥12 tšk., +4 🪙)', 'Specialus užsakymas (3d6 12–18, +4 🪙)'],
+          prot: ['Vilkešeris (9)', 'Menkė (13)', 'Paltusas (20)', 'Mėlynasis tunas (22)'],
+          w: ['☀️ Jūros štilis', '🌤️ Jūros brizas', '🌫️ Pakrantės rūkas', '💨 Bangų mūša', '🌧️ Jūros škvalas', '⛈️ Audra įlankoje']
+        }
+      };
+      var MODS = ['Nuovargis (1)', 'Valo barzda (2)', 'Vietos spaudimas (3)', 'Plėšrūnas (4)', 'Apsauga (5)'];
+      var lastMoon = 1;
+      function d6() { return Math.floor(Math.random() * 6) + 1; }
+      function setTxt(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+
+      document.getElementById('btn-gen-day').addEventListener('click', function () {
+        var wid = document.getElementById('gen-water').value;
+        var trip = document.getElementById('gen-trip').value;
+        var wb = DATA[wid] || DATA.lake;
+        var rQ1 = d6(), rQ2 = d6(), rW1 = d6(), rW2 = d6(), rMoon = d6(), rSpec = d6(), rMod = d6();
+        while (rW2 === rW1) rW2 = d6();
+        lastMoon = rMoon;
+        var q1 = wb.q[Math.floor((rQ1 - 1) / 2)];
+        var q2Idx = rQ2 <= 2 ? 0 : (rQ2 === 3 ? 1 : (rQ2 === 4 ? 2 : (rQ2 === 5 ? 3 : 4)));
+        var q2 = wb.anyQ[q2Idx];
+        var protIdx = rSpec <= 4 ? (rSpec - 1) : Math.floor(Math.random() * 4);
+        var limit = trip === '2h' ? 1 : (rSpec === 5 ? 2 : 3);
+        var extra = rSpec === 5 ? ' (griežta)' : (rSpec === 6 ? ' (+4 tšk./+3 🪙 premija)' : '');
+        var moonTxt = rMoon <= 3 ? '🌕 Mėnesiena' : '🌑 Be mėnulio';
+        var modTxt = rMod <= 5 ? MODS[rMod - 1] : (MODS[Math.floor(Math.random() * 5)] + ' + Apsauga');
+        setTxt('gen-water-weather', wb.name + ' · ' + wb.w[rW1 - 1] + ' / ' + wb.w[rW2 - 1]);
+        setTxt('gen-warden-rule', wb.prot[protIdx] + ' · limitas ' + limit + extra);
+        setTxt('gen-q1', '[' + rQ1 + '] ' + q1);
+        setTxt('gen-q2', '[' + rQ2 + '] ' + q2);
+        setTxt('gen-night-mod', '[' + rMoon + '] ' + moonTxt + ' · [' + rMod + '] ' + modTxt);
+        setTxt('gen-summary', 'Išmesta: Užduotys [' + rQ1 + ',' + rQ2 + '] • Orai [' + rW1 + '→' + rW2 + '] • Apsauga [' + rSpec + '] (' + wb.prot[protIdx] + ', limitas ' + limit + ') • ' + moonTxt + ' • ' + modTxt + '. Duomenys įrašyti į 4 lapo dienoraštį!');
+      });
+
+      document.getElementById('btn-gen-raid').addEventListener('click', function () {
+        var r = d6();
+        var moonless = lastMoon >= 4;
+        var midHit = r >= (moonless ? 5 : 4);
+        var endHit = r >= (moonless ? 4 : 2);
+        setTxt('gen-summary', '🚨 Žvejybos apsaugos reido metimas: [' + r + '] (' + (moonless ? '🌑 Be mėnulio' : '🌕 Diena/Mėnesiena') + ') → Dieną: ' + (midHit ? 'REIDAS!' : 'ramu') + ' • Dienos gale: ' + (endHit ? 'REIDAS!' : 'ramu'));
+      });
+
+      var HAZARDS = [
+        '🌿 Srovė prie kranto į nendrių seklumą!',
+        '🌊 Šoninis gūsis į 2 zoną (+1 Atst. be inkaro)',
+        '🌀 Trauka į giliąją 3 zoną',
+        '✨ Akinantys atspindžiai (+1 kirtimas, 1-as kaul. paslėptas)',
+        '☀️ Atspindys (paslėptas didž. žuvies kaul.) + dreifas',
+        '💥 Smūgis į rifą/kelmą (100% be inkaro / 50% su inkaru)'
+      ];
+      document.getElementById('btn-gen-hazard').addEventListener('click', function () {
+        var r = d6(), wid = document.getElementById('gen-water').value, wId = document.getElementById('gen-weather').value, tId = document.getElementById('gen-time').value;
+        var msg = HAZARDS[r - 1];
+        if (wid === 'ice' && r === 1) msg = '🧊 Ižas eketėje (+1 kirtimas / Vyniojimas +1; saugo Samtelis)';
+        else if (wid === 'ice' && r === 2) msg = '🌬️ Pustymas (maž. kauliukas −1; saugo Pirštinės)';
+        else if (wid === 'ice' && r === 3) msg = '❄️ Ledo trakštelėjimas (+1 Atst. 1–2 zonoje)';
+        else if (wid === 'ice' && r === 5) msg = '🧊 Apšalę žiedeliai (didž. žuv. kaul. paslėptas; saugo Samtelis)';
+        else if ((wid === 'lake' || wid === 'river') && tId === 'dawn' && r === 1 && (wId === 'calm' || wId === 'fog' || wId === 'rain')) msg = '🦟 Mašalų spiečius (+1 kirtimas, maž. kaul. −1; saugo Tinklelis)';
+        else if (r === 4 && wId === 'fog') msg = '🌫️ Tirštas rūkas (1-as kaul. aklai; saugo Echolotas)';
+        else if (r === 4 && wId === 'rain') msg = '🌧️ Šlapia rankena (nelyg. kaul. −1; saugo Pirštinės)';
+        else if (r === 4 && tId === 'moonless') msg = '🌑 Aklina tamsa (1-as kaul. aklai, kirtimas +1)';
+        else if (r === 6 && wId === 'storm') msg = '⛈️ Audros smūgis (išrauna inkarą + pramušimo rizika!)';
+        setTxt('gen-summary', '✨ Stichijos kauliukas [' + r + '] (' + (DATA[wid] ? DATA[wid].name : wid) + ', ' + wId + '): ' + msg);
+      });
+
+      document.getElementById('btn-gen-clear').addEventListener('click', function () {
+        ['gen-water-weather', 'gen-warden-rule', 'gen-q1', 'gen-q2', 'gen-night-mod'].forEach(function (id) { setTxt(id, ''); });
+        setTxt('gen-summary', 'Blankas išvalytas — paruošta tuščiam spausdinimui arba naujam kauliukų metimui.');
+      });
+    })();
+  </script>
+</body>
+</html>
